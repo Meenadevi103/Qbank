@@ -17,6 +17,16 @@ from dotenv import load_dotenv
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+# Set PaddleOCR & PaddleX environment defaults for reliable CPU inference without oneDNN PIR crash
+os.environ.setdefault("PADDLE_PDX_CACHE_HOME", str(BASE_DIR / ".paddlex"))
+os.environ.setdefault("PADDLE_HOME", str(BASE_DIR / ".paddleocr"))
+os.environ.setdefault("FLAGS_enable_pir_api", "0")
+os.environ.setdefault("FLAGS_use_mkldnn", "0")
+os.environ.setdefault("PADDLE_PDX_ENABLE_MKLDNN_BYDEFAULT", "False")
+os.environ.setdefault("PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK", "True")
+os.environ.setdefault("HF_HUB_OFFLINE", "1")
+os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
+
 load_dotenv(os.path.join(BASE_DIR, '.env'))
 
 # Quick-start development settings - unsuitable for production
@@ -47,6 +57,7 @@ INSTALLED_APPS = [
     'papers',
     'ai_analysis',
     'dashboard',
+    'django_q',
 ]
 
 MIDDLEWARE = [
@@ -71,6 +82,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'dashboard.context_processors.admin_sidebar_counts',
             ],
         },
     },
@@ -135,3 +147,17 @@ MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# Django-Q2 Settings
+Q_CLUSTER = {
+    'name': 'qbank_cluster',
+    'workers': int(os.environ.get('Q_CLUSTER_WORKERS', 2)),
+    'recycle': 500,
+    'timeout': 600, # 10 minutes max per paper
+    'compress': True,
+    'save_limit': 250,
+    'queue_limit': 50,
+    'label': 'Django Q',
+    'orm': 'default',
+    'retry': 700, # Must be greater than timeout
+}

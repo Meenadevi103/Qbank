@@ -1,0 +1,278 @@
+{% extends 'dashboard/base_dashboard.html' %}
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Review Extracted Questions</h2>
+            <p class="text-muted mb-0">Verify and correct topics, text, and marks for <strong>{{ paper.subject.name }}</strong> ({{ paper.academic_year }} - {{ paper.exam_type }})</p>
+        </div>
+        <a href="{% url 'dashboard:papers' %}" class="btn btn-secondary"><i class="bi bi-arrow-left me-1"></i>Back to Papers</a>
+    </div>
+
+    <!-- Status Overview & Actions Card -->
+    <div class="card mb-4 shadow-sm border-0">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center py-3">
+            <h5 class="mb-0"><i class="bi bi-file-earmark-text me-2"></i>Paper: {{ paper }}</h5>
+            <span class="badge bg-light text-primary fs-6">{{ paper.extraction_status.get_status_display }}</span>
+        </div>
+        <div class="card-body">
+            <div class="row align-items-center mb-3">
+                <div class="col-md-5">
+                    <p class="mb-1"><strong>Course:</strong> {{ paper.course.name }} ({{ paper.department.name }})</p>
+                    <p class="mb-1"><strong>Subject:</strong> {{ paper.subject.name }} {% if paper.subject.code %}<span class="text-muted">({{ paper.subject.code }})</span>{% endif %}</p>
+                    <p class="mb-0"><strong>Semester:</strong> {{ paper.semester.name }}</p>
+                </div>
+                <div class="col-md-7">
+                    <!-- Accurate, Mutually Exclusive Status Counters -->
+                    <div class="d-flex gap-2 justify-content-md-end flex-wrap">
+                        <div class="text-center p-2 rounded bg-light border">
+                            <span class="d-block text-muted small fw-bold">TOTAL</span>
+                            <span class="fs-5 fw-bold text-dark">{{ total_questions }}</span>
+                        </div>
+                        <div class="text-center p-2 rounded bg-success bg-opacity-10 border border-success">
+                            <span class="d-block text-success small fw-bold">AUTO-APPROVED</span>
+                            <span class="fs-5 fw-bold text-success">{{ auto_approved_count }}</span>
+                        </div>
+                        <div class="text-center p-2 rounded bg-warning bg-opacity-10 border border-warning">
+                            <span class="d-block text-warning text-dark small fw-bold">NEEDS REVIEW</span>
+                            <span class="fs-5 fw-bold text-dark">{{ needs_review_count }}</span>
+                        </div>
+                        <div class="text-center p-2 rounded bg-danger bg-opacity-10 border border-danger">
+                            <span class="d-block text-danger small fw-bold">UNCLASSIFIED</span>
+                            <span class="fs-5 fw-bold text-danger">{{ unclassified_count }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {% if not has_syllabus_topics %}
+            <div class="alert alert-warning d-flex align-items-center" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-2 fs-4"></i>
+                <div>
+                    <strong>No syllabus topics defined for "{{ paper.subject.name }}".</strong>
+                    All questions are currently unclassified. You can add syllabus topics via the
+                    <a href="/admin/subjects/syllabustopic/add/" class="alert-link">admin panel</a>,
+                    or use the <strong>"+ Other / Add New Topic"</strong> option in the dropdown below to define them directly during review.
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Reassign Topics Toolbar -->
+            {% if has_syllabus_topics %}
+            <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                <span class="text-muted small">
+                    <i class="bi bi-info-circle me-1"></i>Questions with verified topics are preserved during reanalysis.
+                </span>
+                <form method="POST" class="d-flex gap-2 align-items-center">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="reassign_topics">
+                    <button type="submit" class="btn btn-sm btn-outline-primary"
+                        onclick="return confirm('Re-run semantic topic matching against the current syllabus topics? Manually verified topics will be preserved.')">
+                        <i class="bi bi-arrow-clockwise me-1"></i>Re-match Topics
+                    </button>
+                </form>
+            </div>
+            {% endif %}
+
+            <!-- Question Review Form -->
+            <form method="POST" id="reviewForm" class="mt-4">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="save">
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="mb-0">Extracted Questions</h4>
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-check2-circle me-1"></i>Approve &amp; Save All Corrections
+                    </button>
+                </div>
+
+                {% for q in questions %}
+                <div class="card mb-3 shadow-sm {% if not q.topic %}border-danger{% elif q.needs_review %}border-warning{% else %}border-success{% endif %}" id="card_q_{{ q.id }}">
+                    <!-- Card Header with Badges -->
+                    <div class="card-header d-flex justify-content-between align-items-center py-2 bg-light">
+                        <div class="d-flex align-items-center flex-wrap gap-2">
+                            <span class="fw-bold fs-6">Q{{ q.question_number }}{% if q.part %} ({{ q.part }}){% endif %}</span>
+                            <span class="badge bg-secondary">
+                                Page {{ q.page_number }}{% if q.end_page_number and q.end_page_number != q.page_number %}-{{ q.end_page_number }}{% endif %}
+                            </span>
+                            {% if q.section %}
+                            <span class="badge bg-info text-dark">Section {{ q.section }}</span>
+                            {% endif %}
+                            {% if q.is_continued %}
+                            <span class="badge bg-primary"><i class="bi bi-arrow-right-circle me-1"></i>Multi-page Continued</span>
+                            {% endif %}
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            {% if q.marks %}
+                            <span class="badge bg-dark">Marks: {{ q.marks }} ({{ q.get_marks_source_display|default:q.marks_source }})</span>
+                            {% endif %}
+
+                            <!-- Mutually Exclusive Question Status Badge -->
+                            {% if not q.topic %}
+                                <span class="badge bg-danger">Unclassified</span>
+                            {% elif q.needs_review %}
+                                <span class="badge bg-warning text-dark"><i class="bi bi-exclamation-circle me-1"></i>Needs Review (Conf: {{ q.confidence|default:"N/A" }})</span>
+                            {% else %}
+                                <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Auto-Approved (Conf: {{ q.confidence|default:"N/A" }})</span>
+                            {% endif %}
+
+                            {% if q.is_manually_reviewed %}
+                            <span class="badge bg-primary" title="Topic verified by human reviewer"><i class="bi bi-person-check me-1"></i>Verified</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Card Body -->
+                    <div class="card-body">
+                        {% if q.reason %}
+                        <div class="alert {% if not q.topic %}alert-danger{% elif q.needs_review %}alert-warning{% else %}alert-info{% endif %} py-1 px-2 text-sm mb-2">
+                            <small><i class="bi bi-chat-left-text me-1"></i><strong>Analysis:</strong> {{ q.reason }}</small>
+                        </div>
+                        {% endif %}
+
+                        <div class="mb-3">
+                            <label class="form-label text-muted small fw-bold">Extracted Text (Edit if OCR made errors):</label>
+                            <textarea name="text_{{ q.id }}" class="form-control" rows="2">{{ q.question_text }}</textarea>
+                        </div>
+
+                        <div class="row align-items-start">
+                            <div class="col-md-3 mb-2">
+                                <label class="form-label text-muted small fw-bold">Allocated Marks:</label>
+                                <input type="text" name="marks_{{ q.id }}" class="form-control" value="{{ q.marks|default:'' }}" placeholder="e.g. 5, 10, or 2">
+                            </div>
+                            <div class="col-md-9 mb-2">
+                                <label class="form-label text-muted small fw-bold">Assigned Topic (for {{ paper.subject.name }}):</label>
+                                <select name="topic_{{ q.id }}" id="topic_select_{{ q.id }}" class="form-select topic-select" onchange="handleTopicChange('{{ q.id }}')">
+                                    <option value="" {% if not q.topic_id %}selected{% endif %}>-- Unclassified (No Topic Matches) --</option>
+                                    {% for t in topics %}
+                                    <option value="{{ t.id }}" {% if q.topic_id == t.id %}selected{% endif %}>{{ t.name }}</option>
+                                    {% endfor %}
+                                    <option value="__NEW__" class="fw-bold text-primary">+ Other / Add New Topic...</option>
+                                </select>
+
+                                <!-- Hidden New Topic Input Box (revealed when "+ Other / Add New Topic" is selected) -->
+                                <div id="new_topic_box_{{ q.id }}" class="mt-2 p-2 border rounded bg-light" style="display: none;">
+                                    <label class="form-label small text-primary fw-bold mb-1">
+                                        <i class="bi bi-plus-circle me-1"></i>Enter New Topic for {{ paper.subject.name }}:
+                                    </label>
+                                    <div class="input-group input-group-sm mb-1">
+                                        <input type="text" name="new_topic_{{ q.id }}" id="new_topic_input_{{ q.id }}"
+                                            class="form-control"
+                                            placeholder="Enter concise academic concept title (e.g., Recursion, Memory Management, Deadlocks)">
+                                    </div>
+                                    <div class="form-text text-muted small">
+                                        <i class="bi bi-info-circle me-1"></i>Enter a clean concept title (not a full question). It will be validated and permanently added to <strong>{{ paper.subject.name }}</strong>'s syllabus.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="alert alert-info py-4 text-center">
+                    <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                    No questions have been extracted from this paper yet.
+                </div>
+                {% endfor %}
+
+                {% if questions %}
+                <div class="mt-4 pt-3 border-top d-flex justify-content-between align-items-center">
+                    <a href="{% url 'dashboard:papers' %}" class="btn btn-outline-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-success btn-lg px-4">
+                        <i class="bi bi-check2-all me-2"></i>Approve &amp; Save Corrections
+                    </button>
+                </div>
+                {% endif %}
+            </form>
+        </div>
+    </div>
+
+    <!-- Original Document Reference Pane -->
+    <div class="card shadow-sm mb-5">
+        <div class="card-header bg-secondary text-white py-2">
+            <h5 class="mb-0 fs-6"><i class="bi bi-images me-2"></i>Original Document Reference Pages</h5>
+        </div>
+        <div class="card-body p-0">
+            <ul class="nav nav-tabs p-3 pb-0" id="pageTabs" role="tablist">
+                {% for page in pages %}
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link {% if forloop.first %}active{% endif %}" id="tab-page-{{ page.page_number }}" data-bs-toggle="tab" data-bs-target="#pane-page-{{ page.page_number }}" type="button" role="tab">Page {{ page.page_number }}</button>
+                </li>
+                {% endfor %}
+            </ul>
+            <div class="tab-content p-3" id="pageTabsContent">
+                {% for page in pages %}
+                <div class="tab-pane fade {% if forloop.first %}show active{% endif %}" id="pane-page-{{ page.page_number }}" role="tabpanel">
+                    <div class="row">
+                        <div class="col-md-6 border-end">
+                            <h6 class="text-muted small fw-bold">EXTRACTED TEXT (Page {{ page.page_number }} - OCR Conf: {{ page.ocr_confidence|default:"1.0"|floatformat:2 }})</h6>
+                            <pre class="bg-light p-3 border rounded" style="max-height: 500px; overflow-y: auto; font-size: 0.85rem;">{{ page.extracted_text }}</pre>
+                        </div>
+                        <div class="col-md-6 text-center">
+                            <h6 class="text-muted small fw-bold">PAGE IMAGE</h6>
+                            {% if page.page_image %}
+                            <img src="{{ page.page_image.url }}" class="img-fluid border rounded shadow-sm" style="max-height: 500px;" alt="Page {{ page.page_number }}">
+                            {% else %}
+                            <p class="text-muted my-5">Page image not stored.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function handleTopicChange(qId) {
+    var select = document.getElementById('topic_select_' + qId);
+    var box = document.getElementById('new_topic_box_' + qId);
+    var input = document.getElementById('new_topic_input_' + qId);
+    if (!select || !box) return;
+
+    if (select.value === '__NEW__') {
+        box.style.display = 'block';
+        if (input) {
+            input.focus();
+        }
+    } else {
+        box.style.display = 'none';
+        if (input) {
+            input.value = '';
+        }
+    }
+}
+
+// Client-side quick validation on submit
+document.addEventListener('DOMContentLoaded', function() {
+    var form = document.getElementById('reviewForm');
+    if (!form) return;
+
+    form.addEventListener('submit', function(e) {
+        var newTopicInputs = document.querySelectorAll('[id^="new_topic_input_"]');
+        for (var i = 0; i < newTopicInputs.length; i++) {
+            var inp = newTopicInputs[i];
+            var qId = inp.id.replace('new_topic_input_', '');
+            var sel = document.getElementById('topic_select_' + qId);
+
+            if (sel && sel.value === '__NEW__') {
+                var val = inp.value.trim();
+                if (!val) {
+                    alert('Please enter a topic name for Question ' + qId + ', or choose an existing topic.');
+                    inp.focus();
+                    e.preventDefault();
+                    return false;
+                }
+                if (val.includes('?')) {
+                    alert('Topic names cannot be questions. Please enter an academic concept title instead.');
+                    inp.focus();
+                    e.preventDefault();
+                    return false;
+                }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

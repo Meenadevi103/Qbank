@@ -1,0 +1,82 @@
+<div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-6">
+    <nav aria-label="breadcrumb" class="min-w-0 flex-1">
+        <ol class="flex flex-wrap items-center gap-y-1 text-label-md text-on-surface-variant break-words">
+            <li><a href="{% url 'core:home' %}" class="hover:text-primary transition-colors no-underline">Home</a></li>
+            <li class="mx-2">/</li>
+            {% if department_crumb %}
+                <li><a href="{% url 'departments:department_list' %}" class="hover:text-primary transition-colors no-underline">Departments</a></li>
+                <li class="mx-2">/</li>
+                {% if course_crumb %}
+                    <li><a href="{% url 'departments:department_detail' department_crumb.id %}" class="hover:text-primary transition-colors no-underline">{{ department_crumb.name }}</a></li>
+                    <li class="mx-2">/</li>
+                    {% if semester_crumb %}
+                        <li><a href="{% url 'departments:course_detail' course_crumb.id %}" class="hover:text-primary transition-colors no-underline">{{ course_crumb.name }}</a></li>
+                        <li class="mx-2">/</li>
+                        {% if subject_crumb %}
+                            <li><a href="{% url 'subjects:semester_detail' semester_crumb.id %}" class="hover:text-primary transition-colors no-underline">{{ semester_crumb.name }}</a></li>
+                            <li class="mx-2">/</li>
+                            <li class="text-primary font-medium break-words" aria-current="page">{{ subject_crumb.name }}</li>
+                        {% else %}
+                            <li class="text-primary font-medium break-words" aria-current="page">{{ semester_crumb.name }}</li>
+                        {% endif %}
+                    {% else %}
+                        <li class="text-primary font-medium break-words" aria-current="page">{{ course_crumb.name }}</li>
+                    {% endif %}
+                {% else %}
+                    <li class="text-primary font-medium break-words" aria-current="page">{{ department_crumb.name }}</li>
+                {% endif %}
+            {% else %}
+                <li class="text-primary font-medium break-words" aria-current="page">Departments</li>
+            {% endif %}
+        </ol>
+    </nav>
+
+    <form method="GET" action="{{ search_action }}" class="w-full md:w-auto md:min-w-[320px] lg:min-w-[380px] shrink-0">
+        {% if search_department_id %}
+        <input type="hidden" name="department" value="{{ search_department_id }}">
+        {% endif %}
+        <div class="flex items-center gap-2">
+            <div class="relative flex-grow min-w-0">
+                <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-primary text-lg pointer-events-none">search</span>
+                <input
+                    id="shared-dept-search-input"
+                    type="text"
+                    name="q"
+                    autocomplete="off"
+                    value="{{ search_query|default:'' }}"
+                    placeholder="{{ search_placeholder }}"
+                    class="w-full h-10 pl-10 pr-3 bg-surface-container-lowest border border-outline-variant rounded-full focus:outline-none focus:ring-2 focus:ring-primary text-sm"
+                >
+                <div id="shared-dept-search-suggestions" class="hidden absolute top-full left-0 right-0 w-full mt-1.5 bg-surface-container-lowest border border-outline-variant rounded-2xl shadow-lg text-left max-h-64 overflow-y-auto z-50"></div>
+            </div>
+            <button type="submit" class="h-10 px-4 bg-primary text-on-primary rounded-full font-label-md hover:opacity-90 transition-opacity text-sm shrink-0">
+                Search
+            </button>
+            {% if show_clear and search_query %}
+            <a href="{{ search_action }}" class="h-10 px-3 inline-flex items-center justify-center border border-outline-variant text-on-surface rounded-full font-label-md hover:bg-surface-container-low transition-colors no-underline text-xs shrink-0">
+                Clear
+            </a>
+            {% endif %}
+        </div>
+    </form>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const input = document.getElementById('shared-dept-search-input');
+    const box = document.getElementById('shared-dept-search-suggestions');
+    if (window.RpvSearchSuggest && input && box) {
+        const scope = "{{ search_scope|default:'all' }}";
+        const deptId = "{{ search_department_id|default:'' }}";
+        window.RpvSearchSuggest.attach(
+            input,
+            box,
+            (q) => `{% url 'core:search_suggestions' %}?scope=${encodeURIComponent(scope)}&department=${encodeURIComponent(deptId)}&limit=4&q=${encodeURIComponent(q)}`,
+            scope === 'departments' ? (item) => {
+                input.value = item.value || item.label;
+                input.form.submit();
+            } : null
+        );
+    }
+});
+</script>
+

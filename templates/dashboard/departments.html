@@ -7,18 +7,21 @@
 <div class="row mb-4">
     <div class="col-12">
         <div class="card dashboard-card">
-            <div class="card-header bg-white border-bottom pt-4 pb-3 d-flex flex-column flex-md-row justify-content-between align-items-md-center">
-                <div class="mb-3 mb-md-0 d-flex align-items-center">
-                    <form method="GET" action="" class="d-flex w-100">
-                        <div class="input-group" style="max-width: 300px;">
+            <div class="card-header bg-white border-bottom pt-4 pb-3 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+                <div class="mb-2 mb-md-0 d-flex align-items-center">
+                    <form method="GET" action="" class="d-flex gap-2 align-items-center">
+                        <div class="input-group input-group-sm" style="max-width: 300px;">
                             <span class="input-group-text bg-light border-end-0"><i class="bi bi-search"></i></span>
                             <input type="text" name="q" value="{{ q }}" class="form-control border-start-0 bg-light" placeholder="Search departments...">
-                            <button type="submit" class="btn btn-primary d-none">Search</button>
                         </div>
+                        <button type="submit" class="btn btn-sm btn-primary">Search</button>
+                        {% if q %}
+                        <a href="{% url 'dashboard:departments' %}" class="btn btn-sm btn-outline-secondary" title="Clear Filters">Clear</a>
+                        {% endif %}
                     </form>
                 </div>
                 <div>
-                    <a href="{% url 'dashboard:department_create' %}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i> Add Department</a>
+                    <a href="{% url 'dashboard:department_create' %}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i> Add Department</a>
                 </div>
             </div>
             

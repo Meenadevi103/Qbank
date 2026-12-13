@@ -9,7 +9,22 @@ class Department(models.Model):
         return self.name
 
 class Course(models.Model):
+    PROGRAMME_TYPE_UG = 'UG'
+    PROGRAMME_TYPE_PG = 'PG'
+    PROGRAMME_TYPE_INTEGRATED = 'INTEGRATED'
+    PROGRAMME_TYPE_CHOICES = (
+        (PROGRAMME_TYPE_UG, 'UG (Undergraduate Programmes)'),
+        (PROGRAMME_TYPE_PG, 'PG (Postgraduate Programmes)'),
+        (PROGRAMME_TYPE_INTEGRATED, 'Integrated Programmes'),
+    )
+
     department = models.ForeignKey(Department, on_delete=models.CASCADE, related_name='courses')
+    programme_type = models.CharField(
+        max_length=20,
+        choices=PROGRAMME_TYPE_CHOICES,
+        default=PROGRAMME_TYPE_PG,
+        db_index=True,
+    )
     name = models.CharField(max_length=255) # e.g. BCA, MCA
     
     class Meta:

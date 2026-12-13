@@ -1,0 +1,1318 @@
+[
+  {
+    "id": 1,
+    "subject_id": 10,
+    "subject_name": "Database Management System",
+    "name": "Differentitate Logical Schema Physical",
+    "description": null,
+    "assigned_question_ids": [
+      2617
+    ]
+  },
+  {
+    "id": 2,
+    "subject_id": 10,
+    "subject_name": "Database Management System",
+    "name": "Domain Constraint",
+    "description": null,
+    "assigned_question_ids": [
+      2618
+    ]
+  },
+  {
+    "id": 3,
+    "subject_id": 10,
+    "subject_name": "Database Management System",
+    "name": "Trivial Functional Dependency Differ",
+    "description": null,
+    "assigned_question_ids": [
+      2619
+    ]
+  },
+  {
+    "id": 4,
+    "subject_id": 10,
+    "subject_name": "Database Management System",
+    "name": "Domain Key Normal Form",
+    "description": null,
+    "assigned_question_ids": [
+      2620
+    ]
+  },
+  {
+    "id": 5,
+    "subject_id": 10,
+    "subject_name": "Database Management System",
+    "name": "Bout Lossy Decomposition",
+    "description": null,
+    "assigned_question_ids": [
+      2621
+    ]
+  },
+  {
+    "id": 6,
+    "subject_id": 10,
+    "subject_name": "Database Management System",
+    "name": "Demonstrate Usage Date",
+    "description": null,
+    "assigned_question_ids": [
+      2622
+    ]
+  },
+  {
+    "id": 7,
+    "subject_id": 10,
+    "subject_name": "Database Management System",
+    "name": "Commit Sql",
+    "description": null,
+    "assigned_question_ids": [
+      2623
+    ]
+  },
+  {
+    "id": 8,
+    "subject_id": 10,
+    "subject_name": "Database Management System",
+    "name": "Implemented Sql",
+    "description": null,
+    "assigned_question_ids": [
+      2624
+    ]
+  },
+  {
+    "id": 9,
+    "subject_id": 10,
+    "subject_name": "Database Management System",
+    "name": "Elucidate Sql Loops",
+    "description": null,
+    "assigned_question_ids": [
+      2625
+    ]
+  },
+  {
+    "id": 10,
+    "subject_id": 10,
+    "subject_name": "Database Management System",
+    "name": "Bout Recoverable Schedules",
+    "description": null,
+    "assigned_question_ids": [
+      2626
+    ]
+  },
+  {
+    "id": 11,
+    "subject_id": 10,
+    "subject_name": "Database Management System",
+    "name": "Deliberate Strict Two-Phase Locking",
+    "description": null,
+    "assigned_question_ids": [
+      2627
+    ]
+  },
+  {
+    "id": 12,
+    "subject_id": 10,
+    "subject_name": "Database Management System",
+    "name": "Concurrent Access Anomalies Affect",
+    "description": null,
+    "assigned_question_ids": [
+      2628
+    ]
+  },
+  {
+    "id": 13,
+    "subject_id": 10,
+    "subject_name": "Database Management System",
+    "name": "Weak Entity Strong Entity",
+    "description": null,
+    "assigned_question_ids": [
+      2629
+    ]
+  },
+  {
+    "id": 14,
+    "subject_id": 10,
+    "subject_name": "Database Management System",
+    "name": "Reduction Entity Diagram Tables",
+    "description": null,
+    "assigned_question_ids": [
+      2630
+    ]
+  },
+  {
+    "id": 15,
+    "subject_id": 10,
+    "subject_name": "Database Management System",
+    "name": "Minimal Cover Set Fds",
+    "description": null,
+    "assigned_question_ids": [
+      2631
+    ]
+  },
+  {
+    "id": 16,
+    "subject_id": 10,
+    "subject_name": "Database Management System",
+    "name": "Ample Illustrations 4Nf And5Nf",
+    "description": null,
+    "assigned_question_ids": [
+      2632
+    ]
+  },
+  {
+    "id": 17,
+    "subject_id": 10,
+    "subject_name": "Database Management System",
+    "name": "Relevant Table Structures Join",
+    "description": null,
+    "assigned_question_ids": [
+      2633
+    ]
+  },
+  {
+    "id": 18,
+    "subject_id": 10,
+    "subject_name": "Database Management System",
+    "name": "Consider Relational Schema Doctor",
+    "description": null,
+    "assigned_question_ids": [
+      2634
+    ]
+  },
+  {
+    "id": 19,
+    "subject_id": 10,
+    "subject_name": "Database Management System",
+    "name": "Cursor Explicit Cursor Implemented",
+    "description": null,
+    "assigned_question_ids": [
+      2635
+    ]
+  },
+  {
+    "id": 20,
+    "subject_id": 10,
+    "subject_name": "Database Management System",
+    "name": "Sql Trigger Increment Salary",
+    "description": null,
+    "assigned_question_ids": [
+      2636
+    ]
+  },
+  {
+    "id": 21,
+    "subject_id": 10,
+    "subject_name": "Database Management System",
+    "name": "Anomalies Intereaved Executions",
+    "description": null,
+    "assigned_question_ids": [
+      2637
+    ]
+  },
+  {
+    "id": 22,
+    "subject_id": 10,
+    "subject_name": "Database Management System",
+    "name": "Need Serializability Forms Serializability",
+    "description": null,
+    "assigned_question_ids": [
+      2638
+    ]
+  },
+  {
+    "id": 23,
+    "subject_id": 9,
+    "subject_name": "Data Structure Using C",
+    "name": "Red Black Tree",
+    "description": null,
+    "assigned_question_ids": [
+      2639
+    ]
+  },
+  {
+    "id": 24,
+    "subject_id": 9,
+    "subject_name": "Data Structure Using C",
+    "name": "Practical Heap Sort",
+    "description": null,
+    "assigned_question_ids": [
+      2640
+    ]
+  },
+  {
+    "id": 25,
+    "subject_id": 9,
+    "subject_name": "Data Structure Using C",
+    "name": "Enqueue Operation Linked Queue",
+    "description": null,
+    "assigned_question_ids": [
+      2641
+    ]
+  },
+  {
+    "id": 26,
+    "subject_id": 9,
+    "subject_name": "Data Structure Using C",
+    "name": "Convert 4-1 Postfix Form",
+    "description": null,
+    "assigned_question_ids": [
+      2642
+    ]
+  },
+  {
+    "id": 27,
+    "subject_id": 9,
+    "subject_name": "Data Structure Using C",
+    "name": "Balanced Trees",
+    "description": null,
+    "assigned_question_ids": [
+      2643
+    ]
+  },
+  {
+    "id": 28,
+    "subject_id": 9,
+    "subject_name": "Data Structure Using C",
+    "name": "Criteria Graph Become Tree",
+    "description": null,
+    "assigned_question_ids": [
+      2644
+    ]
+  },
+  {
+    "id": 29,
+    "subject_id": 9,
+    "subject_name": "Data Structure Using C",
+    "name": "You Declare Same Structure",
+    "description": null,
+    "assigned_question_ids": [
+      2645
+    ]
+  },
+  {
+    "id": 30,
+    "subject_id": 9,
+    "subject_name": "Data Structure Using C",
+    "name": "Pre Order Traversal Binary",
+    "description": null,
+    "assigned_question_ids": [
+      2646
+    ]
+  },
+  {
+    "id": 31,
+    "subject_id": 9,
+    "subject_name": "Data Structure Using C",
+    "name": "Tree Contain Maximum Pointers",
+    "description": null,
+    "assigned_question_ids": [
+      2647
+    ]
+  },
+  {
+    "id": 32,
+    "subject_id": 9,
+    "subject_name": "Data Structure Using C",
+    "name": "Binary Tree Binary Search",
+    "description": null,
+    "assigned_question_ids": [
+      2648
+    ]
+  },
+  {
+    "id": 33,
+    "subject_id": 9,
+    "subject_name": "Data Structure Using C",
+    "name": "Circular Queue",
+    "description": null,
+    "assigned_question_ids": [
+      2649
+    ]
+  },
+  {
+    "id": 34,
+    "subject_id": 9,
+    "subject_name": "Data Structure Using C",
+    "name": "Create Balanced Avl Tree",
+    "description": null,
+    "assigned_question_ids": [
+      2650
+    ]
+  },
+  {
+    "id": 35,
+    "subject_id": 9,
+    "subject_name": "Data Structure Using C",
+    "name": "Represent Polynomial Using Array",
+    "description": null,
+    "assigned_question_ids": [
+      2651
+    ]
+  },
+  {
+    "id": 36,
+    "subject_id": 9,
+    "subject_name": "Data Structure Using C",
+    "name": "Implement Using Appropriate Data",
+    "description": null,
+    "assigned_question_ids": [
+      2652
+    ]
+  },
+  {
+    "id": 37,
+    "subject_id": 9,
+    "subject_name": "Data Structure Using C",
+    "name": "Dynamic Memory Allocation",
+    "description": null,
+    "assigned_question_ids": [
+      2653
+    ]
+  },
+  {
+    "id": 38,
+    "subject_id": 9,
+    "subject_name": "Data Structure Using C",
+    "name": "Operations Queue Program",
+    "description": null,
+    "assigned_question_ids": [
+      2654
+    ]
+  },
+  {
+    "id": 39,
+    "subject_id": 9,
+    "subject_name": "Data Structure Using C",
+    "name": "Implement Stack Using Liked",
+    "description": null,
+    "assigned_question_ids": [
+      2655
+    ]
+  },
+  {
+    "id": 40,
+    "subject_id": 9,
+    "subject_name": "Data Structure Using C",
+    "name": "Program Insert Element Circular",
+    "description": null,
+    "assigned_question_ids": [
+      2656
+    ]
+  },
+  {
+    "id": 41,
+    "subject_id": 9,
+    "subject_name": "Data Structure Using C",
+    "name": "Make Binary Search Tree",
+    "description": null,
+    "assigned_question_ids": [
+      2657
+    ]
+  },
+  {
+    "id": 42,
+    "subject_id": 9,
+    "subject_name": "Data Structure Using C",
+    "name": "Implement Program Print Leaves",
+    "description": null,
+    "assigned_question_ids": [
+      2658
+    ]
+  },
+  {
+    "id": 43,
+    "subject_id": 9,
+    "subject_name": "Data Structure Using C",
+    "name": "Operations Performed Disjoint Sets",
+    "description": null,
+    "assigned_question_ids": [
+      2659
+    ]
+  },
+  {
+    "id": 44,
+    "subject_id": 9,
+    "subject_name": "Data Structure Using C",
+    "name": "Trees Trees Mostly Preferred",
+    "description": null,
+    "assigned_question_ids": [
+      2660
+    ]
+  },
+  {
+    "id": 45,
+    "subject_id": 5,
+    "subject_name": "Java Programming",
+    "name": "Significance Bytecode Programming",
+    "description": null,
+    "assigned_question_ids": [
+      2661
+    ]
+  },
+  {
+    "id": 46,
+    "subject_id": 5,
+    "subject_name": "Java Programming",
+    "name": "Interface Used Constants",
+    "description": null,
+    "assigned_question_ids": [
+      2662,
+      2771
+    ]
+  },
+  {
+    "id": 47,
+    "subject_id": 5,
+    "subject_name": "Java Programming",
+    "name": "Urlconnection Class",
+    "description": null,
+    "assigned_question_ids": [
+      2663,
+      2784
+    ]
+  },
+  {
+    "id": 48,
+    "subject_id": 5,
+    "subject_name": "Java Programming",
+    "name": "Jdbc-Odbc Bridge",
+    "description": null,
+    "assigned_question_ids": [
+      2664,
+      2775
+    ]
+  },
+  {
+    "id": 49,
+    "subject_id": 5,
+    "subject_name": "Java Programming",
+    "name": "Contrast Textfield Textarea Controls",
+    "description": null,
+    "assigned_question_ids": [
+      2665
+    ]
+  },
+  {
+    "id": 50,
+    "subject_id": 5,
+    "subject_name": "Java Programming",
+    "name": "Call Value Call Reference",
+    "description": null,
+    "assigned_question_ids": [
+      2666
+    ]
+  },
+  {
+    "id": 51,
+    "subject_id": 5,
+    "subject_name": "Java Programming",
+    "name": "Throw Throws Necessary Examples",
+    "description": null,
+    "assigned_question_ids": [
+      2667
+    ]
+  },
+  {
+    "id": 52,
+    "subject_id": 5,
+    "subject_name": "Java Programming",
+    "name": "Deserialization Work Has-",
+    "description": null,
+    "assigned_question_ids": [
+      2668,
+      2785
+    ]
+  },
+  {
+    "id": 53,
+    "subject_id": 5,
+    "subject_name": "Java Programming",
+    "name": "Transactions Handled Jdbc",
+    "description": null,
+    "assigned_question_ids": [
+      2669,
+      2786,
+      2787
+    ]
+  },
+  {
+    "id": 54,
+    "subject_id": 5,
+    "subject_name": "Java Programming",
+    "name": "Comment Choice Awt",
+    "description": null,
+    "assigned_question_ids": [
+      2670
+    ]
+  },
+  {
+    "id": 55,
+    "subject_id": 5,
+    "subject_name": "Java Programming",
+    "name": "You Mean Inheritance",
+    "description": null,
+    "assigned_question_ids": [
+      2671,
+      2769
+    ]
+  },
+  {
+    "id": 56,
+    "subject_id": 5,
+    "subject_name": "Java Programming",
+    "name": "Adapter Classes Windows Programming",
+    "description": null,
+    "assigned_question_ids": [
+      2672
+    ]
+  },
+  {
+    "id": 57,
+    "subject_id": 5,
+    "subject_name": "Java Programming",
+    "name": "Develop Java Program Multiplication",
+    "description": null,
+    "assigned_question_ids": [
+      2673,
+      2780,
+      2781
+    ]
+  },
+  {
+    "id": 58,
+    "subject_id": 5,
+    "subject_name": "Java Programming",
+    "name": "Demonstrate Instanceof Operator Java",
+    "description": null,
+    "assigned_question_ids": [
+      2674,
+      2778
+    ]
+  },
+  {
+    "id": 59,
+    "subject_id": 5,
+    "subject_name": "Java Programming",
+    "name": "Create Program Exhibits Contents",
+    "description": null,
+    "assigned_question_ids": [
+      2675
+    ]
+  },
+  {
+    "id": 60,
+    "subject_id": 5,
+    "subject_name": "Java Programming",
+    "name": "Create Program Demonstrates Usage",
+    "description": null,
+    "assigned_question_ids": [
+      2676
+    ]
+  },
+  {
+    "id": 61,
+    "subject_id": 5,
+    "subject_name": "Java Programming",
+    "name": "Implement Program Create Two-Way",
+    "description": null,
+    "assigned_question_ids": [
+      2677
+    ]
+  },
+  {
+    "id": 62,
+    "subject_id": 5,
+    "subject_name": "Java Programming",
+    "name": "Programme Download Content Resource",
+    "description": null,
+    "assigned_question_ids": [
+      2678
+    ]
+  },
+  {
+    "id": 63,
+    "subject_id": 5,
+    "subject_name": "Java Programming",
+    "name": "Connection Resultset Statement Driver",
+    "description": null,
+    "assigned_question_ids": [
+      2679
+    ]
+  },
+  {
+    "id": 64,
+    "subject_id": 5,
+    "subject_name": "Java Programming",
+    "name": "Rraylist Linkedlist Program Store",
+    "description": null,
+    "assigned_question_ids": [
+      2680
+    ]
+  },
+  {
+    "id": 65,
+    "subject_id": 5,
+    "subject_name": "Java Programming",
+    "name": "Program Create Registration Form",
+    "description": null,
+    "assigned_question_ids": [
+      2681
+    ]
+  },
+  {
+    "id": 66,
+    "subject_id": 5,
+    "subject_name": "Java Programming",
+    "name": "Using Jtable Display Contents",
+    "description": null,
+    "assigned_question_ids": [
+      2682,
+      2789
+    ]
+  },
+  {
+    "id": 67,
+    "subject_id": 6,
+    "subject_name": "Operations Research",
+    "name": "You Formulate Mathematical Model",
+    "description": null,
+    "assigned_question_ids": [
+      2683
+    ]
+  },
+  {
+    "id": 68,
+    "subject_id": 6,
+    "subject_name": "Operations Research",
+    "name": "Term Sensitivity Analysis",
+    "description": null,
+    "assigned_question_ids": [
+      2684
+    ]
+  },
+  {
+    "id": 69,
+    "subject_id": 6,
+    "subject_name": "Operations Research",
+    "name": "Distinguish Float Slack",
+    "description": null,
+    "assigned_question_ids": [
+      2685
+    ]
+  },
+  {
+    "id": 70,
+    "subject_id": 6,
+    "subject_name": "Operations Research",
+    "name": "Terms",
+    "description": null,
+    "assigned_question_ids": [
+      2686
+    ]
+  },
+  {
+    "id": 71,
+    "subject_id": 6,
+    "subject_name": "Operations Research",
+    "name": "Balking",
+    "description": null,
+    "assigned_question_ids": [
+      2687
+    ]
+  },
+  {
+    "id": 72,
+    "subject_id": 6,
+    "subject_name": "Operations Research",
+    "name": "Reneging",
+    "description": null,
+    "assigned_question_ids": [
+      2688
+    ]
+  },
+  {
+    "id": 73,
+    "subject_id": 6,
+    "subject_name": "Operations Research",
+    "name": "Jockeying",
+    "description": null,
+    "assigned_question_ids": [
+      2689
+    ]
+  },
+  {
+    "id": 74,
+    "subject_id": 6,
+    "subject_name": "Operations Research",
+    "name": "Simulation",
+    "description": null,
+    "assigned_question_ids": [
+      2690
+    ]
+  },
+  {
+    "id": 75,
+    "subject_id": 6,
+    "subject_name": "Operations Research",
+    "name": "Neethu Wishes Mix Two",
+    "description": null,
+    "assigned_question_ids": [
+      2691
+    ]
+  },
+  {
+    "id": 76,
+    "subject_id": 6,
+    "subject_name": "Operations Research",
+    "name": "Dual Problem",
+    "description": null,
+    "assigned_question_ids": [
+      2692
+    ]
+  },
+  {
+    "id": 77,
+    "subject_id": 6,
+    "subject_name": "Operations Research",
+    "name": "Dummy Activity Example",
+    "description": null,
+    "assigned_question_ids": [
+      2693
+    ]
+  },
+  {
+    "id": 78,
+    "subject_id": 6,
+    "subject_name": "Operations Research",
+    "name": "Transient Steady States Queuing",
+    "description": null,
+    "assigned_question_ids": [
+      2694
+    ]
+  },
+  {
+    "id": 79,
+    "subject_id": 6,
+    "subject_name": "Operations Research",
+    "name": "Deterministic Stochastic Simulation",
+    "description": null,
+    "assigned_question_ids": [
+      2695
+    ]
+  },
+  {
+    "id": 80,
+    "subject_id": 6,
+    "subject_name": "Operations Research",
+    "name": "Dominance Property",
+    "description": null,
+    "assigned_question_ids": [
+      2696
+    ]
+  },
+  {
+    "id": 81,
+    "subject_id": 6,
+    "subject_name": "Operations Research",
+    "name": "Simulation Question Carries Marks",
+    "description": null,
+    "assigned_question_ids": [
+      2697
+    ]
+  },
+  {
+    "id": 82,
+    "subject_id": 6,
+    "subject_name": "Operations Research",
+    "name": "Using Simplex Method Solve",
+    "description": null,
+    "assigned_question_ids": [
+      2698
+    ]
+  },
+  {
+    "id": 83,
+    "subject_id": 6,
+    "subject_name": "Operations Research",
+    "name": "2X\u2082",
+    "description": null,
+    "assigned_question_ids": [
+      2699
+    ]
+  },
+  {
+    "id": 84,
+    "subject_id": 6,
+    "subject_name": "Operations Research",
+    "name": "Using Big Method Solve",
+    "description": null,
+    "assigned_question_ids": [
+      2700
+    ]
+  },
+  {
+    "id": 85,
+    "subject_id": 6,
+    "subject_name": "Operations Research",
+    "name": "Company Four Machines Three",
+    "description": null,
+    "assigned_question_ids": [
+      2701
+    ]
+  },
+  {
+    "id": 86,
+    "subject_id": 6,
+    "subject_name": "Operations Research",
+    "name": "Jobs",
+    "description": null,
+    "assigned_question_ids": [
+      2702
+    ]
+  },
+  {
+    "id": 87,
+    "subject_id": 6,
+    "subject_name": "Operations Research",
+    "name": "Solve Lpp Dual Simplex",
+    "description": null,
+    "assigned_question_ids": [
+      2703
+    ]
+  },
+  {
+    "id": 88,
+    "subject_id": 6,
+    "subject_name": "Operations Research",
+    "name": "X\u2082_",
+    "description": null,
+    "assigned_question_ids": [
+      2704
+    ]
+  },
+  {
+    "id": 89,
+    "subject_id": 6,
+    "subject_name": "Operations Research",
+    "name": "3X2 2X\u2082",
+    "description": null,
+    "assigned_question_ids": [
+      2705
+    ]
+  },
+  {
+    "id": 90,
+    "subject_id": 6,
+    "subject_name": "Operations Research",
+    "name": "Solve Game Graphically Whose",
+    "description": null,
+    "assigned_question_ids": [
+      2706
+    ]
+  },
+  {
+    "id": 91,
+    "subject_id": 6,
+    "subject_name": "Operations Research",
+    "name": "Player",
+    "description": null,
+    "assigned_question_ids": [
+      2707
+    ]
+  },
+  {
+    "id": 92,
+    "subject_id": 6,
+    "subject_name": "Operations Research",
+    "name": "-5 A3",
+    "description": null,
+    "assigned_question_ids": [
+      2708
+    ]
+  },
+  {
+    "id": 93,
+    "subject_id": 6,
+    "subject_name": "Operations Research",
+    "name": "-2 A4",
+    "description": null,
+    "assigned_question_ids": [
+      2709
+    ]
+  },
+  {
+    "id": 94,
+    "subject_id": 6,
+    "subject_name": "Operations Research",
+    "name": "Project Consisting Twelve Distinct",
+    "description": null,
+    "assigned_question_ids": [
+      2710
+    ]
+  },
+  {
+    "id": 95,
+    "subject_id": 6,
+    "subject_name": "Operations Research",
+    "name": "G C D",
+    "description": null,
+    "assigned_question_ids": [
+      2711
+    ]
+  },
+  {
+    "id": 96,
+    "subject_id": 6,
+    "subject_name": "Operations Research",
+    "name": "I C D",
+    "description": null,
+    "assigned_question_ids": [
+      2712
+    ]
+  },
+  {
+    "id": 97,
+    "subject_id": 6,
+    "subject_name": "Operations Research",
+    "name": "J G H",
+    "description": null,
+    "assigned_question_ids": [
+      2713
+    ]
+  },
+  {
+    "id": 98,
+    "subject_id": 6,
+    "subject_name": "Operations Research",
+    "name": "L J K",
+    "description": null,
+    "assigned_question_ids": [
+      2714
+    ]
+  },
+  {
+    "id": 99,
+    "subject_id": 6,
+    "subject_name": "Operations Research",
+    "name": "Customers Arrive One Window",
+    "description": null,
+    "assigned_question_ids": [
+      2715
+    ]
+  },
+  {
+    "id": 100,
+    "subject_id": 6,
+    "subject_name": "Operations Research",
+    "name": "People Arrive Ticket Booth",
+    "description": null,
+    "assigned_question_ids": [
+      2716
+    ]
+  },
+  {
+    "id": 101,
+    "subject_id": 6,
+    "subject_name": "Operations Research",
+    "name": "Mean Number Waiting Line",
+    "description": null,
+    "assigned_question_ids": [
+      2717
+    ]
+  },
+  {
+    "id": 102,
+    "subject_id": 6,
+    "subject_name": "Operations Research",
+    "name": "Mean Waiting Time System",
+    "description": null,
+    "assigned_question_ids": [
+      2718
+    ]
+  },
+  {
+    "id": 103,
+    "subject_id": 6,
+    "subject_name": "Operations Research",
+    "name": "Utilization Factor",
+    "description": null,
+    "assigned_question_ids": [
+      2719
+    ]
+  },
+  {
+    "id": 104,
+    "subject_id": 6,
+    "subject_name": "Operations Research",
+    "name": "Monte Carlo Method Solving",
+    "description": null,
+    "assigned_question_ids": [
+      2720
+    ]
+  },
+  {
+    "id": 105,
+    "subject_id": 6,
+    "subject_name": "Operations Research",
+    "name": "Tourist Car Operator Finds",
+    "description": null,
+    "assigned_question_ids": [
+      2721
+    ]
+  },
+  {
+    "id": 106,
+    "subject_id": 6,
+    "subject_name": "Operations Research",
+    "name": "Days",
+    "description": null,
+    "assigned_question_ids": [
+      2722
+    ]
+  },
+  {
+    "id": 107,
+    "subject_id": 6,
+    "subject_name": "Operations Research",
+    "name": "Using Random Numbers Simulate",
+    "description": null,
+    "assigned_question_ids": [
+      2723
+    ]
+  },
+  {
+    "id": 108,
+    "subject_id": 7,
+    "subject_name": "Design and Analysis of Algorithms",
+    "name": "Analyse Time Complexity Nested",
+    "description": null,
+    "assigned_question_ids": [
+      2724,
+      2758,
+      2759
+    ]
+  },
+  {
+    "id": 109,
+    "subject_id": 7,
+    "subject_name": "Design and Analysis of Algorithms",
+    "name": "Stable Non Stable Sorting",
+    "description": null,
+    "assigned_question_ids": [
+      2725
+    ]
+  },
+  {
+    "id": 110,
+    "subject_id": 7,
+    "subject_name": "Design and Analysis of Algorithms",
+    "name": "You Mean Prefix Code",
+    "description": null,
+    "assigned_question_ids": [
+      2726
+    ]
+  },
+  {
+    "id": 111,
+    "subject_id": 7,
+    "subject_name": "Design and Analysis of Algorithms",
+    "name": "Level Order Traversal Binary",
+    "description": null,
+    "assigned_question_ids": [
+      2727,
+      2755
+    ]
+  },
+  {
+    "id": 112,
+    "subject_id": 7,
+    "subject_name": "Design and Analysis of Algorithms",
+    "name": "Euclid Algorithm Finding Gcd",
+    "description": null,
+    "assigned_question_ids": [
+      2728
+    ]
+  },
+  {
+    "id": 113,
+    "subject_id": 7,
+    "subject_name": "Design and Analysis of Algorithms",
+    "name": "Practical Scenario Hashing Implemented",
+    "description": null,
+    "assigned_question_ids": [
+      2729
+    ]
+  },
+  {
+    "id": 114,
+    "subject_id": 7,
+    "subject_name": "Design and Analysis of Algorithms",
+    "name": "Master Theorem Used Solve",
+    "description": null,
+    "assigned_question_ids": [
+      2730
+    ]
+  },
+  {
+    "id": 115,
+    "subject_id": 7,
+    "subject_name": "Design and Analysis of Algorithms",
+    "name": "Dynamic Programming Greedy Strategy",
+    "description": null,
+    "assigned_question_ids": [
+      2731,
+      2754,
+      2757,
+      2764
+    ]
+  },
+  {
+    "id": 116,
+    "subject_id": 7,
+    "subject_name": "Design and Analysis of Algorithms",
+    "name": "Four Edges Present While",
+    "description": null,
+    "assigned_question_ids": [
+      2732
+    ]
+  },
+  {
+    "id": 117,
+    "subject_id": 7,
+    "subject_name": "Design and Analysis of Algorithms",
+    "name": "You Mean Hamiltonian Path",
+    "description": null,
+    "assigned_question_ids": [
+      2733
+    ]
+  },
+  {
+    "id": 118,
+    "subject_id": 7,
+    "subject_name": "Design and Analysis of Algorithms",
+    "name": "Pivot Element Quick Sort",
+    "description": null,
+    "assigned_question_ids": [
+      2734
+    ]
+  },
+  {
+    "id": 119,
+    "subject_id": 7,
+    "subject_name": "Design and Analysis of Algorithms",
+    "name": "You Mean Class Problems",
+    "description": null,
+    "assigned_question_ids": [
+      2735
+    ]
+  },
+  {
+    "id": 120,
+    "subject_id": 7,
+    "subject_name": "Design and Analysis of Algorithms",
+    "name": "Sorting Algorithms Along Time",
+    "description": null,
+    "assigned_question_ids": [
+      2736,
+      2750
+    ]
+  },
+  {
+    "id": 121,
+    "subject_id": 7,
+    "subject_name": "Design and Analysis of Algorithms",
+    "name": "Hashing Algorithm Analysis",
+    "description": null,
+    "assigned_question_ids": [
+      2737,
+      2752,
+      2760,
+      2763
+    ]
+  },
+  {
+    "id": 122,
+    "subject_id": 7,
+    "subject_name": "Design and Analysis of Algorithms",
+    "name": "Algorithm Your Choice Divide",
+    "description": null,
+    "assigned_question_ids": [
+      2738,
+      2761
+    ]
+  },
+  {
+    "id": 123,
+    "subject_id": 7,
+    "subject_name": "Design and Analysis of Algorithms",
+    "name": "Backtracking Strategy",
+    "description": null,
+    "assigned_question_ids": [
+      2739,
+      2753
+    ]
+  },
+  {
+    "id": 124,
+    "subject_id": 7,
+    "subject_name": "Design and Analysis of Algorithms",
+    "name": "Apply Dynamic Programming Solve",
+    "description": null,
+    "assigned_question_ids": [
+      2751,
+      2740
+    ]
+  },
+  {
+    "id": 125,
+    "subject_id": 7,
+    "subject_name": "Design and Analysis of Algorithms",
+    "name": "Find Longest Common Subsequence",
+    "description": null,
+    "assigned_question_ids": [
+      2741
+    ]
+  },
+  {
+    "id": 126,
+    "subject_id": 7,
+    "subject_name": "Design and Analysis of Algorithms",
+    "name": "Solve Pair Shortest Path",
+    "description": null,
+    "assigned_question_ids": [
+      2742,
+      2766
+    ]
+  },
+  {
+    "id": 127,
+    "subject_id": 7,
+    "subject_name": "Design and Analysis of Algorithms",
+    "name": "You Mean Topological Sort",
+    "description": null,
+    "assigned_question_ids": [
+      2743
+    ]
+  },
+  {
+    "id": 128,
+    "subject_id": 7,
+    "subject_name": "Design and Analysis of Algorithms",
+    "name": "Justify Approximation Algorithms Solving",
+    "description": null,
+    "assigned_question_ids": [
+      2744,
+      2767
+    ]
+  },
+  {
+    "id": 129,
+    "subject_id": 7,
+    "subject_name": "Design and Analysis of Algorithms",
+    "name": "Miller Rabin Algorithm",
+    "description": null,
+    "assigned_question_ids": [
+      2745
+    ]
+  }
+]

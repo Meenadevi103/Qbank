@@ -4,26 +4,19 @@
 
 {% block content %}
 <div class="max-w-container-max mx-auto px-gutter py-8">
-    <nav aria-label="breadcrumb" class="mb-8">
-        <ol class="flex text-label-md text-on-surface-variant flex-wrap">
-            <li><a href="{% url 'core:home' %}" class="hover:text-primary transition-colors no-underline">Home</a></li>
-            <li class="mx-2">/</li>
-            <li><a href="{% url 'departments:department_list' %}" class="hover:text-primary transition-colors no-underline">Departments</a></li>
-            <li class="mx-2">/</li>
-            <li><a href="{% url 'departments:department_detail' course.department.id %}" class="hover:text-primary transition-colors no-underline">{{ course.department.name }}</a></li>
-            <li class="mx-2">/</li>
-            <li class="text-primary font-medium" aria-current="page">{{ course.name }}</li>
-        </ol>
-    </nav>
+    {% url 'core:search' as paper_search_url %}
+    {% with dept_placeholder="Search papers in "|add:course.department.name|add:"..." %}
+    {% include 'partials/breadcrumb_search_row.html' with department_crumb=course.department course_crumb=course search_action=paper_search_url search_department_id=course.department.id search_placeholder=dept_placeholder %}
+    {% endwith %}
 
-    <div class="mb-12 text-center">
+    <div class="mb-10 text-center">
         <h2 class="font-display-lg text-display-lg text-primary mb-4">{{ course.name }}</h2>
         <p class="font-body-lg text-body-lg text-on-surface-variant">Select a semester to view subjects.</p>
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 justify-center">
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 justify-center" data-recent-container="semester:{{ course.id }}">
         {% for semester in semesters %}
-        <a href="{% url 'subjects:semester_detail' semester.id %}" class="dept-card group bg-surface-container-lowest p-6 border border-outline-variant rounded-lg transition-all duration-300 flex flex-col items-center text-center hover:border-secondary no-underline">
+        <a href="{% url 'subjects:semester_detail' semester.id %}" data-recent-id="{{ semester.id }}" class="dept-card group bg-surface-container-lowest p-6 border border-outline-variant rounded-lg transition-all duration-300 flex flex-col items-center text-center hover:border-secondary no-underline">
             <div class="w-14 h-14 bg-surface-container-low rounded-full flex items-center justify-center mb-4 text-primary-container group-hover:bg-secondary-container group-hover:text-on-secondary-container transition-colors">
                 <span class="material-symbols-outlined text-3xl">school</span>
             </div>

@@ -2,16 +2,17 @@
 
 {% block content %}
 <!-- Hero Section -->
-<section class="hero-pattern relative overflow-hidden py-section-gap">
+<section class="hero-pattern relative overflow-visible py-section-gap z-20">
     <div class="max-w-container-max mx-auto px-gutter text-center relative z-10">
         <h1 class="font-display-lg text-display-lg text-primary mb-base">Find Previous Year Question Papers</h1>
         <p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl mx-auto mb-10">Search across all departments, semesters, and subjects instantly. Access our comprehensive academic archive.</p>
         
-        <form action="{% url 'core:search' %}" method="GET">
-            <div class="max-w-3xl mx-auto relative group">
-                <input name="q" class="w-full h-16 pl-14 pr-6 bg-surface-container-lowest border border-outline-variant rounded-full soft-shadow focus:ring-2 focus:ring-primary focus:border-transparent transition-all outline-none text-body-lg" placeholder="Search for subjects, departments, or question papers..." type="text" required>
-                <span class="material-symbols-outlined absolute left-5 top-1/2 -translate-y-1/2 text-primary text-2xl group-focus-within:scale-110 transition-transform">search</span>
-                <button type="submit" class="absolute right-3 top-1/2 -translate-y-1/2 bg-primary text-on-primary px-6 py-2.5 rounded-full font-label-md hover:opacity-90 transition-opacity">Search Now</button>
+        <form action="{% url 'core:search' %}" method="GET" class="max-w-3xl mx-auto">
+            <div class="relative w-full group">
+                <input id="home-search-input" name="q" autocomplete="off" class="w-full h-14 sm:h-16 pl-12 sm:pl-14 pr-28 sm:pr-36 bg-surface-container-lowest border border-outline-variant rounded-full soft-shadow focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus:ring-2 focus:ring-primary focus:border-primary transition-all text-sm sm:text-body-lg" placeholder="Search for subjects, departments, or question papers..." type="text" required>
+                <span class="material-symbols-outlined absolute left-4 sm:left-5 top-1/2 -translate-y-1/2 text-primary text-xl sm:text-2xl group-focus-within:scale-110 transition-transform pointer-events-none">search</span>
+                <button type="submit" class="absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 bg-primary text-on-primary px-4 sm:px-6 py-2 sm:py-2.5 rounded-full text-xs sm:text-label-md font-label-md hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-opacity">Search Now</button>
+                <div id="home-search-suggestions" class="hidden absolute top-full left-0 right-0 w-full mt-2 bg-surface-container-lowest border border-outline-variant rounded-2xl shadow-lg text-left max-h-72 overflow-y-auto z-50"></div>
             </div>
         </form>
 
@@ -35,9 +36,9 @@
             <h2 class="font-headline-xl text-headline-xl text-on-background mb-2">Browse by Department</h2>
             <div class="w-20 h-1 bg-secondary rounded-full"></div>
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {% for dept in departments %}
-            <a href="{% url 'departments:department_detail' dept.id %}" class="dept-card group bg-surface-container-lowest p-8 border border-outline-variant rounded-lg transition-all duration-300 flex flex-col items-center text-center hover:border-secondary no-underline">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" data-recent-container="department">
+            {% for dept in browse_departments %}
+            <a href="{% url 'departments:department_detail' dept.id %}" data-recent-id="{{ dept.id }}" class="dept-card group bg-surface-container-lowest p-8 border border-outline-variant rounded-lg transition-all duration-300 flex flex-col items-center text-center hover:border-secondary no-underline">
                 <div class="w-16 h-16 bg-surface-container-low rounded-full flex items-center justify-center mb-6 text-primary-container group-hover:bg-secondary-container group-hover:text-on-secondary-container transition-colors">
                     <span class="material-symbols-outlined text-4xl">
                         {% if 'Computer' in dept.name %}computer
@@ -66,13 +67,13 @@
             </div>
             {% endfor %}
             
-            {% if departments %}
-            <!-- Explore More Card -->
+            {% if browse_departments %}
+            <!-- View All Card -->
             <a href="{% url 'departments:department_list' %}" class="dept-card group bg-surface-container-lowest p-8 border border-outline-variant rounded-lg transition-all duration-300 flex flex-col items-center text-center hover:border-secondary no-underline">
                 <div class="w-16 h-16 bg-surface-container-low rounded-full flex items-center justify-center mb-6 text-primary-container group-hover:bg-secondary-container group-hover:text-on-secondary-container transition-colors">
                     <span class="material-symbols-outlined text-4xl">local_library</span>
                 </div>
-                <h3 class="font-headline-md text-headline-md text-on-surface mb-2">Explore More</h3>
+                <h3 class="font-headline-md text-headline-md text-on-surface mb-2">View All</h3>
                 <div class="mt-6 flex items-center text-primary font-label-md group-hover:text-secondary transition-colors cursor-pointer">
                     View All Departments <span class="material-symbols-outlined ml-1">chevron_right</span>
                 </div>
@@ -81,19 +82,315 @@
         </div>
     </div>
 </section>
+
+<!-- Student Paper Upload Section -->
+<section id="student-upload" class="py-section-gap bg-surface-container-low border-t border-outline-variant">
+    <div class="max-w-3xl mx-auto px-gutter">
+        <div class="bg-surface-container-lowest p-8 rounded-lg border border-outline-variant soft-shadow">
+            <div class="flex items-center gap-3 mb-2">
+                <span class="material-symbols-outlined text-primary text-3xl">upload_file</span>
+                <h2 class="font-headline-xl text-headline-lg text-on-surface m-0">Contribute a Question Paper</h2>
+            </div>
+            <p class="text-on-surface-variant text-sm mb-6">Have a previous year question paper PDF? Submit it for admin review to help fellow students.</p>
+
+            {% if submission_form.non_field_errors %}
+            <div class="mb-4 p-3 rounded bg-error-container text-on-error-container text-sm">
+                {{ submission_form.non_field_errors }}
+            </div>
+            {% endif %}
+
+            <form method="POST" action="{% url 'core:home' %}#student-upload" enctype="multipart/form-data" class="space-y-5">
+                {% csrf_token %}
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div>
+                        <label for="student-department" class="block text-label-md text-on-surface mb-1.5">Department *</label>
+                        <select id="student-department" name="department" required class="w-full h-11 px-3 bg-surface border border-outline-variant rounded focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-sm">
+                            <option value="">Select Department</option>
+                            {% for dept in departments %}
+                            <option value="{{ dept.id }}" {% if submission_form.data.department == dept.id|stringformat:"s" %}selected{% endif %}>{{ dept.name }}</option>
+                            {% endfor %}
+                        </select>
+                        {% if submission_form.department.errors %}
+                        <p class="text-error text-xs mt-1">{{ submission_form.department.errors|striptags }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <label for="student-programme-type" class="block text-label-md text-on-surface mb-1.5">Programme Type *</label>
+                        <select id="student-programme-type" name="programme_type" required disabled class="w-full h-11 px-3 bg-surface border border-outline-variant rounded focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-sm disabled:opacity-60">
+                            <option value="">Select Programme Type</option>
+                        </select>
+                        {% if submission_form.programme_type.errors %}
+                        <p class="text-error text-xs mt-1">{{ submission_form.programme_type.errors|striptags }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <label for="student-course" class="block text-label-md text-on-surface mb-1.5">Programme *</label>
+                        <select id="student-course" name="course" required disabled class="w-full h-11 px-3 bg-surface border border-outline-variant rounded focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-sm disabled:opacity-60">
+                            <option value="">Select Programme</option>
+                        </select>
+                        {% if submission_form.course.errors %}
+                        <p class="text-error text-xs mt-1">{{ submission_form.course.errors|striptags }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <label for="student-semester" class="block text-label-md text-on-surface mb-1.5">Semester *</label>
+                        <select id="student-semester" name="semester" required disabled class="w-full h-11 px-3 bg-surface border border-outline-variant rounded focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-sm disabled:opacity-60">
+                            <option value="">Select Semester</option>
+                        </select>
+                        {% if submission_form.semester.errors %}
+                        <p class="text-error text-xs mt-1">{{ submission_form.semester.errors|striptags }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label for="student-subject" class="block text-label-md text-on-surface">Subject *</label>
+                        <label class="inline-flex items-center gap-2 text-xs text-primary font-medium cursor-pointer select-none">
+                            <input type="checkbox" id="subject-not-listed" name="subject_not_listed" class="rounded border-outline-variant text-primary focus:ring-primary" {% if submission_form.data.subject_not_listed %}checked{% endif %}>
+                            My subject isn&rsquo;t listed
+                        </label>
+                    </div>
+
+                    <div id="subject-select-wrapper">
+                        <select id="student-subject" name="subject" disabled class="w-full h-11 px-3 bg-surface border border-outline-variant rounded focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-sm disabled:opacity-60">
+                            <option value="">Select Subject</option>
+                        </select>
+                        {% if submission_form.subject.errors %}
+                        <p class="text-error text-xs mt-1">{{ submission_form.subject.errors|striptags }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div id="subject-custom-wrapper" class="hidden mt-2">
+                        <input type="text" id="requested-subject-name" name="requested_subject_name" value="{{ submission_form.data.requested_subject_name|default:'' }}" placeholder="Enter Subject Name (e.g., Data Structures)" class="w-full h-11 px-3 bg-surface border border-outline-variant rounded focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-sm">
+                        {% if submission_form.requested_subject_name.errors %}
+                        <p class="text-error text-xs mt-1">{{ submission_form.requested_subject_name.errors|striptags }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div>
+                        <label for="student-exam-year" class="block text-label-md text-on-surface mb-1.5">Exam Year *</label>
+                        <input type="text" id="student-exam-year" name="academic_year" value="{{ submission_form.data.academic_year|default:'' }}" placeholder="e.g., 2024 or 2023-2024" required class="w-full h-11 px-3 bg-surface border border-outline-variant rounded focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-sm">
+                        {% if submission_form.academic_year.errors %}
+                        <p class="text-error text-xs mt-1">{{ submission_form.academic_year.errors|striptags }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <label for="student-email" class="block text-label-md text-on-surface mb-1.5">Email <span class="text-on-surface-variant font-normal">(optional)</span></label>
+                        <input type="email" id="student-email" name="submitter_email" value="{{ submission_form.data.submitter_email|default:'' }}" placeholder="you@example.com" class="w-full h-11 px-3 bg-surface border border-outline-variant rounded focus:ring-2 focus:ring-primary focus:border-transparent outline-none text-sm">
+                        {% if submission_form.submitter_email.errors %}
+                        <p class="text-error text-xs mt-1">{{ submission_form.submitter_email.errors|striptags }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div>
+                    <label for="student-pdf" class="block text-label-md text-on-surface mb-1.5">Question Paper PDF *</label>
+                    <input type="file" id="student-pdf" name="pdf_file" accept=".pdf,application/pdf" required class="w-full text-sm text-on-surface-variant file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-medium file:bg-secondary-container file:text-on-secondary-container hover:file:opacity-90 cursor-pointer border border-outline-variant rounded p-1.5 bg-surface">
+                    {% if submission_form.pdf_file.errors %}
+                    <p class="text-error text-xs mt-1">{{ submission_form.pdf_file.errors|striptags }}</p>
+                    {% endif %}
+                </div>
+
+                <div class="pt-2">
+                    <button type="submit" class="inline-flex items-center gap-2 bg-primary text-on-primary px-6 py-3 rounded-full font-label-md hover:opacity-90 transition-opacity shadow-sm">
+                        <span class="material-symbols-outlined text-lg">send</span>
+                        Submit for Review
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
 {% endblock %}
 
 {% block extra_js %}
 <script>
-    // Search interaction
-    const searchInput = document.querySelector('input[type="text"]');
-    if(searchInput) {
-        searchInput.addEventListener('focus', () => {
-            searchInput.parentElement.classList.add('ring-2', 'ring-primary');
-        });
-        searchInput.addEventListener('blur', () => {
-            searchInput.parentElement.classList.remove('ring-2', 'ring-primary');
-        });
+    // Search interaction & live suggestions (4 items)
+    const searchInput = document.getElementById('home-search-input');
+    const searchSugBox = document.getElementById('home-search-suggestions');
+    if (searchInput && searchSugBox && window.RpvSearchSuggest) {
+        window.RpvSearchSuggest.attach(
+            searchInput,
+            searchSugBox,
+            (q) => `{% url 'core:search_suggestions' %}?limit=4&q=${encodeURIComponent(q)}`
+        );
     }
+
+    // Cascading Department -> Programme Type -> Programme -> Semester -> Subject dropdowns for student upload
+    document.addEventListener('DOMContentLoaded', () => {
+        const deptEl = document.getElementById('student-department');
+        const ptypeEl = document.getElementById('student-programme-type');
+        const courseEl = document.getElementById('student-course');
+        const semesterEl = document.getElementById('student-semester');
+        const subjectEl = document.getElementById('student-subject');
+        const notListedEl = document.getElementById('subject-not-listed');
+        const selectWrapper = document.getElementById('subject-select-wrapper');
+        const customWrapper = document.getElementById('subject-custom-wrapper');
+        const customInput = document.getElementById('requested-subject-name');
+
+        const initialPtype = "{{ submission_form.data.programme_type|default:'' }}";
+        const initialCourse = "{{ submission_form.data.course|default:'' }}";
+        const initialSemester = "{{ submission_form.data.semester|default:'' }}";
+        const initialSubject = "{{ submission_form.data.subject|default:'' }}";
+
+        function sortByRecent(el, scopeKey) {
+            if (window.RpvRecent) {
+                window.RpvRecent.sortSelect(el, scopeKey);
+            }
+        }
+
+        function recordRecent(scopeKey, val) {
+            if (window.RpvRecent && val) {
+                window.RpvRecent.record(scopeKey, val);
+            }
+        }
+
+        function resetSelect(el, placeholder) {
+            el.innerHTML = `<option value="">${placeholder}</option>`;
+            el.value = '';
+            el.disabled = true;
+        }
+
+        function toggleSubjectMode() {
+            const isCustom = notListedEl.checked;
+            if (isCustom) {
+                selectWrapper.classList.add('hidden');
+                subjectEl.required = false;
+                subjectEl.disabled = true;
+                customWrapper.classList.remove('hidden');
+                customInput.required = true;
+            } else {
+                selectWrapper.classList.remove('hidden');
+                customWrapper.classList.add('hidden');
+                customInput.required = false;
+                subjectEl.required = true;
+                subjectEl.disabled = !semesterEl.value;
+            }
+        }
+
+        async function loadProgrammeTypes(deptId, preselectPtype = '') {
+            resetSelect(ptypeEl, 'Select Programme Type');
+            resetSelect(courseEl, 'Select Programme');
+            resetSelect(semesterEl, 'Select Semester');
+            resetSelect(subjectEl, 'Select Subject');
+            if (!deptId) return;
+
+            const resp = await fetch(`{% url 'papers:ajax_programme_types' %}?department_id=${encodeURIComponent(deptId)}`);
+            const items = await resp.json();
+            items.forEach(item => {
+                const opt = document.createElement('option');
+                opt.value = item.id;
+                opt.textContent = item.name;
+                if (preselectPtype && String(item.id) === String(preselectPtype)) opt.selected = true;
+                ptypeEl.appendChild(opt);
+            });
+            sortByRecent(ptypeEl, `programme_type:${deptId}`);
+            ptypeEl.disabled = items.length === 0;
+            if (preselectPtype) {
+                await loadProgrammes(deptId, preselectPtype, initialCourse);
+            }
+        }
+
+        async function loadProgrammes(deptId, ptype, preselectCourse = '') {
+            resetSelect(courseEl, 'Select Programme');
+            resetSelect(semesterEl, 'Select Semester');
+            resetSelect(subjectEl, 'Select Subject');
+            if (!deptId || !ptype) return;
+
+            const resp = await fetch(`{% url 'papers:ajax_programmes' %}?department_id=${encodeURIComponent(deptId)}&programme_type=${encodeURIComponent(ptype)}`);
+            const items = await resp.json();
+            items.forEach(item => {
+                const opt = document.createElement('option');
+                opt.value = item.id;
+                opt.textContent = item.name;
+                if (preselectCourse && String(item.id) === String(preselectCourse)) opt.selected = true;
+                courseEl.appendChild(opt);
+            });
+            sortByRecent(courseEl, `programme:${deptId}:${ptype}`);
+            courseEl.disabled = items.length === 0;
+            if (preselectCourse) {
+                await loadSemesters(preselectCourse, initialSemester);
+            }
+        }
+
+        async function loadSemesters(courseId, preselectId = '') {
+            resetSelect(semesterEl, 'Select Semester');
+            resetSelect(subjectEl, 'Select Subject');
+            if (!courseId) return;
+
+            const resp = await fetch(`{% url 'papers:ajax_semesters' %}?course_id=${encodeURIComponent(courseId)}`);
+            const items = await resp.json();
+            items.forEach(item => {
+                const opt = document.createElement('option');
+                opt.value = item.id;
+                opt.textContent = item.name;
+                if (preselectId && String(item.id) === String(preselectId)) opt.selected = true;
+                semesterEl.appendChild(opt);
+            });
+            sortByRecent(semesterEl, `semester:${courseId}`);
+            semesterEl.disabled = items.length === 0;
+            if (preselectId) {
+                await loadSubjects(preselectId, initialSubject);
+            }
+        }
+
+        async function loadSubjects(semesterId, preselectId = '') {
+            resetSelect(subjectEl, 'Select Subject');
+            if (!semesterId) return;
+
+            const resp = await fetch(`{% url 'papers:ajax_subjects' %}?semester_id=${encodeURIComponent(semesterId)}`);
+            const items = await resp.json();
+            items.forEach(item => {
+                const opt = document.createElement('option');
+                opt.value = item.id;
+                opt.textContent = item.name;
+                if (preselectId && String(item.id) === String(preselectId)) opt.selected = true;
+                subjectEl.appendChild(opt);
+            });
+            sortByRecent(subjectEl, `subject:${semesterId}`);
+            if (!notListedEl.checked) {
+                subjectEl.disabled = false;
+            }
+        }
+
+        sortByRecent(deptEl, 'department');
+        deptEl.addEventListener('change', () => {
+            recordRecent('department', deptEl.value);
+            sortByRecent(deptEl, 'department');
+            loadProgrammeTypes(deptEl.value);
+        });
+        ptypeEl.addEventListener('change', () => {
+            recordRecent(`programme_type:${deptEl.value}`, ptypeEl.value);
+            sortByRecent(ptypeEl, `programme_type:${deptEl.value}`);
+            loadProgrammes(deptEl.value, ptypeEl.value);
+        });
+        courseEl.addEventListener('change', () => {
+            recordRecent(`programme:${deptEl.value}:${ptypeEl.value}`, courseEl.value);
+            sortByRecent(courseEl, `programme:${deptEl.value}:${ptypeEl.value}`);
+            loadSemesters(courseEl.value);
+        });
+        semesterEl.addEventListener('change', () => {
+            recordRecent(`semester:${courseEl.value}`, semesterEl.value);
+            sortByRecent(semesterEl, `semester:${courseEl.value}`);
+            loadSubjects(semesterEl.value);
+        });
+        subjectEl.addEventListener('change', () => {
+            recordRecent(`subject:${semesterEl.value}`, subjectEl.value);
+            sortByRecent(subjectEl, `subject:${semesterEl.value}`);
+        });
+        notListedEl.addEventListener('change', toggleSubjectMode);
+
+        toggleSubjectMode();
+        if (deptEl.value) {
+            loadProgrammeTypes(deptEl.value, initialPtype);
+        }
+    });
 </script>
 {% endblock %}

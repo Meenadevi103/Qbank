@@ -1,40 +1,106 @@
 {% extends 'base.html' %}
 
-{% block title %}{{ department.name }} - Courses{% endblock %}
+{% block title %}{{ department.name }} - Programmes{% endblock %}
 
 {% block content %}
 <div class="max-w-container-max mx-auto px-gutter py-8">
-    <nav aria-label="breadcrumb" class="mb-8">
-        <ol class="flex text-label-md text-on-surface-variant flex-wrap">
-            <li><a href="{% url 'core:home' %}" class="hover:text-primary transition-colors no-underline">Home</a></li>
-            <li class="mx-2">/</li>
-            <li><a href="{% url 'departments:department_list' %}" class="hover:text-primary transition-colors no-underline">Departments</a></li>
-            <li class="mx-2">/</li>
-            <li class="text-primary font-medium" aria-current="page">{{ department.name }}</li>
-        </ol>
-    </nav>
+    {% url 'core:search' as paper_search_url %}
+    {% with dept_placeholder="Search papers in "|add:department.name|add:"..." %}
+    {% include 'partials/breadcrumb_search_row.html' with department_crumb=department search_action=paper_search_url search_department_id=department.id search_placeholder=dept_placeholder %}
+    {% endwith %}
 
-    <div class="mb-12 text-center">
-        <h2 class="font-display-lg text-display-lg text-primary mb-4">{{ department.name }}</h2>
-        <p class="font-body-lg text-body-lg text-on-surface-variant">Select a course to view semesters.</p>
+    <div class="mb-8 text-center">
+        <h2 class="font-display-lg text-display-lg text-primary mb-2">{{ department.name }}</h2>
+        <p class="font-body-lg text-body-lg text-on-surface-variant">Select a programme to view semesters.</p>
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 justify-center">
-        {% for course in courses %}
-        <a href="{% url 'departments:course_detail' course.id %}" class="dept-card group bg-surface-container-lowest p-6 border border-outline-variant rounded-lg transition-all duration-300 flex flex-col items-center text-center hover:border-secondary no-underline">
-            <div class="w-14 h-14 bg-surface-container-low rounded-full flex items-center justify-center mb-4 text-primary-container group-hover:bg-secondary-container group-hover:text-on-secondary-container transition-colors">
-                <span class="material-symbols-outlined text-3xl">menu_book</span>
-            </div>
-            <h5 class="font-headline-md text-headline-md text-on-surface mb-2">{{ course.name }}</h5>
-            <div class="mt-4 flex items-center text-primary font-label-md group-hover:text-secondary transition-colors cursor-pointer">
-                View Semesters <span class="material-symbols-outlined ml-1 text-sm">chevron_right</span>
-            </div>
-        </a>
-        {% empty %}
-        <div class="col-span-full text-center py-10">
-            <p class="text-on-surface-variant text-lg">No courses available for this department yet.</p>
-        </div>
+    {% if programme_groups %}
+    <!-- Programme Type Filter Pills (UG / PG / Integrated) -->
+    <div class="flex flex-wrap justify-center gap-2 mb-8" id="dept-ptype-tabs" data-dept-id="{{ department.id }}">
+        <button type="button" data-ptype="ALL" class="ptype-tab px-5 py-2 rounded-full text-sm font-label-md bg-primary text-on-primary transition-colors cursor-pointer border border-primary">
+            All Programmes
+        </button>
+        {% for group in programme_groups %}
+        <button type="button" data-ptype="{{ group.code }}" class="ptype-tab px-5 py-2 rounded-full text-sm font-label-md bg-surface-container-lowest text-on-surface border border-outline-variant hover:border-primary transition-colors cursor-pointer">
+            {{ group.label }}
+        </button>
         {% endfor %}
     </div>
+
+    <div class="space-y-10">
+        {% for group in programme_groups %}
+        <section class="programme-group" data-group-ptype="{{ group.code }}">
+            <div class="mb-5">
+                <h3 class="font-headline-md text-headline-md text-primary m-0">{{ group.label }}</h3>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 justify-center" data-recent-container="programme:{{ department.id }}:{{ group.code }}">
+                {% for course in group.courses %}
+                <a href="{% url 'departments:course_detail' course.id %}" data-recent-id="{{ course.id }}" class="dept-card group bg-surface-container-lowest p-6 border border-outline-variant rounded-lg transition-all duration-300 flex flex-col items-center text-center hover:border-secondary no-underline">
+                    <div class="w-14 h-14 bg-surface-container-low rounded-full flex items-center justify-center mb-4 text-primary-container group-hover:bg-secondary-container group-hover:text-on-secondary-container transition-colors">
+                        <span class="material-symbols-outlined text-3xl">menu_book</span>
+                    </div>
+                    <h5 class="font-headline-md text-headline-md text-on-surface mb-1">{{ course.name }}</h5>
+                    <span class="text-xs text-on-surface-variant mb-2">{{ course.get_programme_type_display }}</span>
+                    <div class="mt-4 flex items-center text-primary font-label-md group-hover:text-secondary transition-colors cursor-pointer">
+                        View Semesters <span class="material-symbols-outlined ml-1 text-sm">chevron_right</span>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+        </section>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-10">
+        <p class="text-on-surface-variant text-lg">No programmes available for this department yet.</p>
+    </div>
+    {% endif %}
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const tabsWrap = document.getElementById('dept-ptype-tabs');
+    const groups = document.querySelectorAll('.programme-group');
+    if (tabsWrap && groups.length) {
+        const deptId = tabsWrap.dataset.deptId;
+        const ptypeScope = `programme_type:${deptId}`;
+        const tabs = tabsWrap.querySelectorAll('.ptype-tab');
+
+        function activateTab(ptype) {
+            tabs.forEach(btn => {
+                const isActive = btn.dataset.ptype === ptype;
+                btn.classList.toggle('bg-primary', isActive);
+                btn.classList.toggle('text-on-primary', isActive);
+                btn.classList.toggle('border-primary', isActive);
+                btn.classList.toggle('bg-surface-container-lowest', !isActive);
+                btn.classList.toggle('text-on-surface', !isActive);
+                btn.classList.toggle('border-outline-variant', !isActive);
+            });
+            groups.forEach(sec => {
+                const show = ptype === 'ALL' || sec.dataset.groupPtype === ptype;
+                sec.classList.toggle('hidden', !show);
+            });
+        }
+
+        tabs.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const ptype = btn.dataset.ptype;
+                if (window.RpvRecent && ptype !== 'ALL') {
+                    window.RpvRecent.record(ptypeScope, ptype);
+                }
+                activateTab(ptype);
+            });
+        });
+
+        if (window.RpvRecent) {
+            const recentTypes = window.RpvRecent.getList(ptypeScope);
+            if (recentTypes.length && Array.from(tabs).some(t => t.dataset.ptype === recentTypes[0])) {
+                activateTab(recentTypes[0]);
+            }
+        }
+    }
+});
+</script>
 {% endblock %}

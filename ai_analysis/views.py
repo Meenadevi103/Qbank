@@ -1,6 +1,5 @@
 from django.shortcuts import render, get_object_or_404
 from django.http import JsonResponse, HttpResponse, FileResponse
-from .analyzer import get_cached_analysis
 from papers.models import QuestionPaper
 from ai_analysis.models import ExtractionStatus, SubjectAnalysisCache
 from subjects.models import Subject
@@ -10,6 +9,13 @@ from reportlab.lib import colors
 from reportlab.lib.pagesizes import letter
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+
+
+def _get_cached_analysis(subject_id):
+    """Fetch precomputed SubjectAnalysisCache JSON without importing heavy ML modules."""
+    subject = Subject.objects.get(id=subject_id)
+    cache, _ = SubjectAnalysisCache.objects.get_or_create(subject=subject)
+    return cache.results_json
 
 def analyze_subject(request, subject_id):
     """
@@ -41,7 +47,7 @@ def analyze_subject(request, subject_id):
             cache.is_stale = True
             cache.save(update_fields=['is_stale'])
         # 4. Fetch the currently cached data (if any)
-        analysis_data = get_cached_analysis(subject_id)
+        analysis_data = _get_cached_analysis(subject_id)
 
         # A pending paper must not prevent students from viewing analysis of
         # papers which have already completed.  Deleted-paper signals clear
@@ -66,7 +72,7 @@ def download_report(request, subject_id):
     Generates and downloads a PDF report of the semantic analysis.
     """
     subject = get_object_or_404(Subject, pk=subject_id)
-    analysis_data = get_cached_analysis(subject_id)
+    analysis_data = _get_cached_analysis(subject_id)
     
     if not analysis_data or not (analysis_data.get('exact_repeated') or analysis_data.get('very_close') or analysis_data.get('same_broad_area') or analysis_data.get('unique')):
         return HttpResponse("No valid analysis data available for this subject.", status=404)

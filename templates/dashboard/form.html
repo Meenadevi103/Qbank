@@ -51,13 +51,20 @@
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     const deptSelect = document.getElementById('id_department');
+    const ptypeSelect = document.getElementById('id_programme_type');
     const courseSelect = document.getElementById('id_course');
     const semSelect = document.getElementById('id_semester');
     const subSelect = document.getElementById('id_subject');
     
-    function fetchOptions(url, targetSelect, placeholder) {
+    function resetSelect(el) {
+        if (!el) return;
+        el.innerHTML = `<option value="">---------</option>`;
+        el.value = '';
+    }
+
+    function fetchOptions(url, targetSelect) {
         if (!targetSelect) return;
-        targetSelect.innerHTML = `<option value="">---------</option>`;
+        resetSelect(targetSelect);
         targetSelect.disabled = true;
         
         fetch(url)
@@ -71,18 +78,46 @@ document.addEventListener('DOMContentLoaded', function() {
                 });
                 targetSelect.disabled = false;
             })
-            .catch(err => console.error(err));
+            .catch(err => {
+                console.error(err);
+                targetSelect.disabled = false;
+            });
     }
 
-    if (deptSelect && courseSelect) {
+    if (deptSelect && ptypeSelect && courseSelect) {
         deptSelect.addEventListener('change', function() {
             const deptId = this.value;
+            resetSelect(ptypeSelect);
+            resetSelect(courseSelect);
+            resetSelect(semSelect);
+            resetSelect(subSelect);
+            if (deptId) {
+                fetchOptions(`/dashboard/ajax/get-programme-types/?department_id=${deptId}`, ptypeSelect);
+                fetchOptions(`/dashboard/ajax/get-courses/?department_id=${deptId}`, courseSelect);
+            }
+        });
+
+        ptypeSelect.addEventListener('change', function() {
+            const deptId = deptSelect.value;
+            const ptype = this.value;
+            resetSelect(courseSelect);
+            resetSelect(semSelect);
+            resetSelect(subSelect);
+            if (deptId || ptype) {
+                const params = new URLSearchParams();
+                if (deptId) params.set('department_id', deptId);
+                if (ptype) params.set('programme_type', ptype);
+                fetchOptions(`/dashboard/ajax/get-courses/?${params.toString()}`, courseSelect);
+            }
+        });
+    } else if (deptSelect && courseSelect) {
+        deptSelect.addEventListener('change', function() {
+            const deptId = this.value;
+            resetSelect(courseSelect);
+            resetSelect(semSelect);
+            resetSelect(subSelect);
             if (deptId) {
                 fetchOptions(`/dashboard/ajax/get-courses/?department_id=${deptId}`, courseSelect);
-                if(semSelect) semSelect.innerHTML = `<option value="">---------</option>`;
-                if(subSelect) subSelect.innerHTML = `<option value="">---------</option>`;
-            } else {
-                courseSelect.innerHTML = `<option value="">---------</option>`;
             }
         });
     }
@@ -90,11 +125,10 @@ document.addEventListener('DOMContentLoaded', function() {
     if (courseSelect && semSelect) {
         courseSelect.addEventListener('change', function() {
             const courseId = this.value;
+            resetSelect(semSelect);
+            resetSelect(subSelect);
             if (courseId) {
                 fetchOptions(`/dashboard/ajax/get-semesters/?course_id=${courseId}`, semSelect);
-                if(subSelect) subSelect.innerHTML = `<option value="">---------</option>`;
-            } else {
-                semSelect.innerHTML = `<option value="">---------</option>`;
             }
         });
     }
@@ -102,10 +136,9 @@ document.addEventListener('DOMContentLoaded', function() {
     if (semSelect && subSelect) {
         semSelect.addEventListener('change', function() {
             const semId = this.value;
+            resetSelect(subSelect);
             if (semId) {
                 fetchOptions(`/dashboard/ajax/get-subjects/?semester_id=${semId}`, subSelect);
-            } else {
-                subSelect.innerHTML = `<option value="">---------</option>`;
             }
         });
     }

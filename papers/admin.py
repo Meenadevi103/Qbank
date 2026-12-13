@@ -22,12 +22,14 @@ class QuestionPaperAdmin(admin.ModelAdmin):
         if status is None:
             return 'Queued for extraction'
 
-        if status.status == 'PENDING':
+        if status.status in ['PENDING', 'QUEUED']:
             return 'Queued for extraction'
-        if status.status == 'PROCESSING':
-            return f'Extracting ({status.pages_processed}/{status.total_pages} pages)'
+        if status.status in ['EXTRACTING', 'PARSING', 'CLASSIFYING', 'ANALYZING', 'PROCESSING']:
+            return f'{status.get_status_display()} ({status.pages_processed}/{status.total_pages} pages)'
         if status.status == 'FAILED':
             return 'Extraction failed'
+        if status.status == 'NEEDS_REVIEW':
+            return 'Needs Review'
 
         cache = getattr(obj.subject, 'ai_analysis', None)
         if cache is None:
@@ -40,15 +42,17 @@ class QuestionPaperAdmin(admin.ModelAdmin):
         """Show a compact, accessible extraction progress bar in Django admin."""
         status = getattr(obj, 'extraction_status', None)
 
-        if status is None or status.status == 'PENDING':
+        if status is None or status.status in ['PENDING', 'QUEUED']:
             percent, label, color = 0, 'Queued', '#6b7280'
-        elif status.status == 'PROCESSING':
+        elif status.status in ['EXTRACTING', 'PARSING', 'CLASSIFYING', 'ANALYZING', 'PROCESSING']:
             total_pages = max(status.total_pages, 1)
             percent = min(100, round(status.pages_processed * 100 / total_pages))
-            label = f'Running: {status.pages_processed}/{status.total_pages} pages'
+            label = f'{status.get_status_display()}: {status.pages_processed}/{status.total_pages} pages'
             color = '#2563eb'
         elif status.status == 'FAILED':
             percent, label, color = 100, 'Failed', '#b91c1c'
+        elif status.status == 'NEEDS_REVIEW':
+            percent, label, color = 100, 'Needs Review', '#d97706'
         else:
             percent, label, color = 100, 'Extraction completed', '#15803d'
 

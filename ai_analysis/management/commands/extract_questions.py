@@ -1,7 +1,7 @@
 import logging
 from django.core.management.base import BaseCommand
 from papers.models import QuestionPaper
-from ai_analysis.extractor import extract_from_paper
+from ai_analysis.pipeline import process_paper_pipeline
 
 logger = logging.getLogger(__name__)
 
@@ -52,11 +52,22 @@ class Command(BaseCommand):
                 self.stdout.write(self.style.SUCCESS(f"Skipped {paper.id} - Already COMPLETED. Use --force to override."))
                 continue
                 
-            # If force is true, we delete existing status so it starts fresh
-            if force and hasattr(paper, 'extraction_status'):
-                paper.extraction_status.delete()
-
-            extract_from_paper(paper)
+            # If force is true, we clear old extracted data so it starts fresh
+            if force:
+                from ai_analysis.models import ExtractedQuestion, QuestionPaperPage, ExtractionStatus
+                ExtractedQuestion.objects.filter(question_paper=paper).delete()
+                QuestionPaperPage.objects.filter(question_paper=paper).delete()
+                status, _ = ExtractionStatus.objects.get_or_create(question_paper=paper)
+                status.status = 'PENDING'
+                status.save()
+            else:
+                from ai_analysis.models import ExtractionStatus
+                status, _ = ExtractionStatus.objects.get_or_create(question_paper=paper)
+                if status.status not in ['PENDING', 'QUEUED', 'FAILED']:
+                    status.status = 'PENDING'
+                    status.save()
+            
+            process_paper_pipeline(paper)
             
             # Fetch status to report
             paper.refresh_from_db()

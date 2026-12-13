@@ -33,43 +33,47 @@ tailwind.config = {darkMode: "class", theme: {extend: {colors: {"on-primary-cont
 </style>
 {% block extra_css %}{% endblock %}
 </head>
-<body class="bg-surface font-body-md text-on-surface antialiased min-h-screen flex flex-col">
+<body class="bg-surface font-body-md text-on-surface antialiased overflow-x-hidden">
 <!-- TopNavBar -->
 <header class="bg-surface dark:bg-surface-dim border-b border-outline-variant dark:border-outline sticky top-0 z-50 transition-all duration-300" id="main-nav">
-    <div class="flex justify-between items-center w-full px-gutter max-w-container-max mx-auto h-16">
-        <div class="flex items-center gap-base">
-            <a href="{% url 'core:home' %}" class="font-bold text-primary text-xl no-underline">QBank System</a>
-        </div>
-        <nav class="hidden md:flex items-center space-x-8">
-            <a class="font-label-md text-label-md text-primary dark:text-primary-fixed hover:text-primary hover:bg-surface-container-low pb-1 transition-all no-underline {% if request.resolver_match.url_name == 'home' %}border-b-2 border-primary dark:border-primary-fixed{% endif %}" href="{% url 'core:home' %}">Home</a>
-            <a class="font-label-md text-label-md text-on-surface-variant dark:text-on-surface-variant hover:text-primary dark:hover:text-primary-fixed hover:bg-surface-container-low transition-colors no-underline {% if request.resolver_match.url_name != 'home' %}border-b-2 border-primary dark:border-primary-fixed text-primary{% endif %}" href="{% url 'departments:department_list' %}">Departments</a>
+    <div class="flex justify-between items-center gap-2 w-full px-3 sm:px-gutter max-w-container-max mx-auto min-h-[4rem] sm:min-h-[5rem] py-2">
+        <nav class="flex items-center space-x-3 sm:space-x-8 shrink-0">
+            <a class="font-label-md text-xs sm:text-label-md text-primary dark:text-primary-fixed hover:text-primary hover:bg-surface-container-low pb-1 transition-all no-underline {% if request.resolver_match.url_name == 'home' %}border-b-2 border-primary dark:border-primary-fixed{% endif %}" href="{% url 'core:home' %}">Home</a>
+            <a class="font-label-md text-xs sm:text-label-md text-on-surface-variant dark:text-on-surface-variant hover:text-primary dark:hover:text-primary-fixed hover:bg-surface-container-low pb-1 transition-colors no-underline {% if request.resolver_match.url_name != 'home' %}border-b-2 border-primary dark:border-primary-fixed text-primary{% endif %}" href="{% url 'departments:department_list' %}">Departments</a>
         </nav>
-        <div class="flex items-center gap-4">
+        <div class="flex items-center justify-end min-w-0">
+            <a href="{% url 'core:home' %}" class="inline-flex items-center no-underline bg-transparent max-w-full" aria-label="Rajagiri PaperVault Home">
+                <img src="{% static 'img/rajagiri-papervault-logo.png' %}" alt="Rajagiri PaperVault" class="h-9 sm:h-14 md:h-16 w-auto max-w-[145px] sm:max-w-none object-contain bg-transparent mix-blend-multiply">
+            </a>
         </div>
     </div>
 </header>
 
-<main class="flex-grow">
+<main>
     {% if messages %}
-        <div class="max-w-container-max mx-auto px-gutter mt-4">
+        <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0">
         {% for message in messages %}
-            <div class="bg-surface-container-high border-l-4 {% if message.tags == 'error' %}border-error{% else %}border-primary{% endif %} p-4 rounded mb-4 shadow-sm" role="alert">
-                <p class="font-body-md text-on-surface">{{ message }}</p>
+            <div class="toast-item pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-lg shadow-lg border {% if message.tags == 'error' %}bg-error-container text-on-error-container border-error{% else %}bg-primary text-on-primary border-primary{% endif %} transition-all duration-300" role="alert">
+                <span class="material-symbols-outlined text-xl shrink-0">{% if message.tags == 'error' %}error{% else %}check_circle{% endif %}</span>
+                <p class="text-sm font-medium flex-grow m-0">{{ message }}</p>
+                <button type="button" onclick="this.closest('.toast-item').remove()" class="opacity-75 hover:opacity-100 leading-none text-lg bg-transparent border-0 cursor-pointer text-current" aria-label="Close">&times;</button>
             </div>
         {% endfor %}
         </div>
+        <script>
+            setTimeout(() => {
+                document.querySelectorAll('#toast-container .toast-item').forEach(el => {
+                    el.style.opacity = '0';
+                    el.style.transform = 'translateY(8px)';
+                    setTimeout(() => el.remove(), 300);
+                });
+            }, 5000);
+        </script>
     {% endif %}
     
     {% block content %}
     {% endblock %}
 </main>
-
-<!-- Footer -->
-<footer class="bg-surface-container dark:bg-inverse-surface border-t border-outline-variant dark:border-outline mt-auto">
-    <div class="max-w-container-max mx-auto px-gutter py-8 text-center text-on-surface-variant">
-        &copy; {% now "Y" %} Question Paper Management System. All rights reserved.
-    </div>
-</footer>
 
 <script>
     // Simple scroll effect for navbar
@@ -82,6 +86,7 @@ tailwind.config = {darkMode: "class", theme: {extend: {colors: {"on-primary-cont
         }
     });
 </script>
+<script src="{% static 'js/student_recent.js' %}"></script>
 {% block extra_js %}{% endblock %}
 </body>
 </html>

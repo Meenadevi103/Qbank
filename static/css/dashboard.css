@@ -30,10 +30,10 @@ body {
 }
 
 .sidebar .brand {
-    height: var(--navbar-height);
+    min-height: var(--navbar-height);
     display: flex;
     align-items: center;
-    padding: 0 1.5rem;
+    padding: 0.75rem 1.25rem;
     font-size: 1.25rem;
     font-weight: 700;
     color: var(--primary-color);
@@ -130,6 +130,62 @@ body {
 .dashboard-card:hover {
     transform: translateY(-3px);
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+}
+
+.stat-card-link,
+.stat-card-link:hover,
+.stat-card-link:focus,
+.stat-card-link:focus-visible,
+.stat-card-link * {
+    text-decoration: none !important;
+}
+
+.stat-card-link {
+    display: block;
+    color: inherit;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.stat-card-link:hover .dashboard-card {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 18px rgba(0, 78, 137, 0.14);
+}
+
+.stat-card-link:focus-visible {
+    outline: 3px solid var(--primary-color);
+    outline-offset: 2px;
+}
+
+.stat-card-link:focus-visible .dashboard-card {
+    box-shadow: 0 6px 18px rgba(0, 78, 137, 0.18);
+}
+
+.sidebar-group-toggle {
+    cursor: pointer;
+    background: transparent;
+    border: 0;
+    width: 100%;
+    text-align: left;
+}
+
+.sidebar-group-toggle .chevron-icon {
+    transition: transform 0.2s ease;
+    font-size: 0.85rem;
+}
+
+.sidebar-group-toggle[aria-expanded="true"] .chevron-icon {
+    transform: rotate(180deg);
+}
+
+.sidebar-submenu .nav-link {
+    padding: 0.55rem 1.5rem 0.55rem 2.75rem;
+    font-size: 0.92rem;
+}
+
+.sidebar-submenu .nav-link:hover,
+.sidebar-submenu .nav-link.active {
+    padding-left: calc(2.75rem - 4px);
 }
 
 .stat-card {

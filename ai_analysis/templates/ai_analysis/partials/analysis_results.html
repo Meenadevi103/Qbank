@@ -4,9 +4,9 @@
         <div class="flex items-center gap-3">
             <span class="material-symbols-outlined text-primary text-3xl">psychology</span>
             <div>
-                <h3 class="font-display-md text-display-md text-on-surface m-0">Semantic AI Analysis</h3>
+                <h3 class="font-display-md text-display-md text-on-surface m-0">Universal Semantic AI Analysis</h3>
                 <p class="text-on-surface-variant text-sm mt-1">
-                    Analyzed {{ data.total_questions }} questions from {{ data.total_papers }} papers.
+                    Analyzed {{ data.total_questions }} questions from {{ data.total_papers }} papers across multiple academic years.
                 </p>
             </div>
         </div>
@@ -29,131 +29,94 @@
     </div>
     {% endif %}
 
-    {% if data.groups %}
+    {% if data.summary %}
     <div class="space-y-10">
 
-        <!-- Summary Stats -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div class="bg-primary-container text-on-primary-container p-5 rounded-lg border border-outline-variant">
-                <div class="flex items-center gap-2 mb-2">
-                    <span class="material-symbols-outlined">stars</span>
-                    <div class="text-sm font-bold uppercase tracking-wider">Most Important Topic</div>
-                </div>
-                <div class="text-xl font-medium">{{ data.groups.0.topic }}</div>
-                <div class="text-sm mt-2 opacity-90">{{ data.groups.0.frequency }} appearances across papers</div>
+        <!-- Summary Stats Cards -->
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+            <div class="bg-surface-container p-4 rounded-lg border border-outline-variant text-center">
+                <div class="text-2xl font-bold text-on-surface">{{ data.summary.total_analyzed }}</div>
+                <div class="text-xs text-on-surface-variant uppercase tracking-wider mt-1">Total Questions</div>
             </div>
-            <div
-                class="bg-secondary-container text-on-secondary-container p-5 rounded-lg border border-outline-variant">
-                <div class="flex items-center gap-2 mb-2">
-                    <span class="material-symbols-outlined">library_books</span>
-                    <div class="text-sm font-bold uppercase tracking-wider">Analysis Scope</div>
-                </div>
-                <div class="text-xl font-medium">{{ data.groups|length }} unique concepts</div>
-                <div class="text-sm mt-2 opacity-90">Spanning academic years: {{ data.all_years|join:", " }}</div>
+            <div class="bg-error-container p-4 rounded-lg border border-outline-variant text-center">
+                <div class="text-2xl font-bold text-on-error-container">{{ data.summary.exact_repeated_groups }}</div>
+                <div class="text-xs text-on-error-container uppercase tracking-wider mt-1">Exact Repeated</div>
             </div>
-        </div>
-
-        <!-- Topic Frequency Chart (CSS Based) -->
-        <div>
-            <h4 class="font-headline-md text-headline-md text-on-surface mb-4">Topic Frequency Chart</h4>
-            <div class="bg-surface border border-outline-variant rounded-md p-6">
-                <div class="space-y-4">
-                    {% for group in data.groups|slice:":10" %}
-                    {% widthratio group.frequency data.groups.0.frequency 100 as bar_width %}
-                    <div>
-                        <div class="flex justify-between text-sm mb-1">
-                            <span class="font-medium text-on-surface truncate pr-4" style="max-width: 80%;">{{ group.topic }}</span>
-                            <span class="text-on-surface-variant font-bold">{{ group.frequency }}</span>
-                        </div>
-                        <div class="w-full bg-surface-container-high rounded-full h-2.5">
-                            <div class="bg-primary h-2.5 rounded-full" style="width: {{ bar_width }}%"></div>
-                        </div>
-                    </div>
-                    {% endfor %}
-                    {% if data.groups|length > 10 %}
-                    <div class="text-center text-sm text-on-surface-variant mt-4 pt-2 border-t border-outline-variant">
-                        Showing top 10 most frequent topics.
-                    </div>
-                    {% endif %}
-                </div>
+            <div class="bg-tertiary-container p-4 rounded-lg border border-outline-variant text-center">
+                <div class="text-2xl font-bold text-on-tertiary-container">{{ data.summary.very_close_groups }}</div>
+                <div class="text-xs text-on-tertiary-container uppercase tracking-wider mt-1">Very Close</div>
+            </div>
+            <div class="bg-secondary-container p-4 rounded-lg border border-outline-variant text-center">
+                <div class="text-2xl font-bold text-on-secondary-container">{{ data.summary.broad_area_groups }}</div>
+                <div class="text-xs text-on-secondary-container uppercase tracking-wider mt-1">Same Broad Area</div>
+            </div>
+            <div class="bg-surface-variant p-4 rounded-lg border border-outline-variant text-center">
+                <div class="text-2xl font-bold text-on-surface-variant">{{ data.summary.unique_count }}</div>
+                <div class="text-xs text-on-surface-variant uppercase tracking-wider mt-1">Unique</div>
             </div>
         </div>
 
 
-
-        <!-- Group Details -->
+        <!-- ============================================================ -->
+        <!-- SECTION 1: Exact Repeated Questions                          -->
+        <!-- ============================================================ -->
+        {% if data.exact_repeated %}
         <div>
-            <h4 class="font-headline-md text-headline-md text-on-surface mb-4">Repeated & Similar Questions</h4>
+            <div class="flex items-center gap-2 mb-4">
+                <span class="material-symbols-outlined text-error">repeat</span>
+                <h4 class="font-headline-md text-headline-md text-on-surface m-0">1. Exact Repeated Questions</h4>
+                <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-error-container text-on-error-container">
+                    {{ data.exact_repeated|length }} groups
+                </span>
+            </div>
+            <p class="text-sm text-on-surface-variant mb-4">Questions with essentially identical meaning and expected answers across different papers.</p>
 
-            <div class="space-y-6">
-                {% for group in data.groups %}
-                <div id="topic-{{ forloop.counter }}" class="bg-surface border border-outline-variant rounded-md p-5 shadow-sm">
-                    <div class="flex justify-between items-start mb-4">
-                        <div>
-                            <div class="flex items-center gap-3 mb-1">
-                                <div class="flex items-center gap-3">
-                                    <h4 class="font-semibold text-lg text-on-surface m-0">{{ group.topic }}</h4>
-                                    <span class="px-2 py-0.5 rounded text-xs font-medium bg-primary-container text-on-primary-container">
-                                        Appeared in {{ group.distinct_papers }} distinct papers
-                                    </span>
-                                </div>
+            <div class="space-y-4">
+                {% for group in data.exact_repeated %}
+                <div class="bg-surface border border-outline-variant rounded-md shadow-sm overflow-hidden">
+                    <div class="px-5 py-3 border-b border-outline-variant" style="background: color-mix(in srgb, var(--md-sys-color-error-container) 40%, transparent);">
+                        <div class="flex items-center justify-between flex-wrap gap-2">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <h5 class="font-semibold text-on-surface m-0">{{ group.topic }}</h5>
+                                <span class="px-2 py-0.5 rounded text-xs font-medium bg-error-container text-on-error-container">
+                                    {{ group.frequency }}&times; repeated
+                                </span>
+                                {% if group.needs_review %}
+                                <span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200 flex items-center gap-1">
+                                    <span class="material-symbols-outlined text-xs">flag</span> Needs Review
+                                </span>
+                                {% endif %}
                             </div>
-                            <div class="text-sm text-on-surface-variant mt-2 space-y-1">
-                                <div>Total occurrences: <strong>{{ group.frequency }}</strong></div>
-                                <div>Distinct papers: <strong>{{ group.distinct_papers }}</strong></div>
-                                <div>Distinct academic years: <strong>{{ group.distinct_years|default:group.years|length }}</strong></div>
-                                <div>Observed in years: {{ group.years|join:", " }}</div>
+                            <div class="text-sm text-on-surface-variant">
+                                Years: {{ group.years|join:", " }}
                             </div>
                         </div>
+                        {% if group.explanation %}
+                        <p class="text-xs text-on-surface-variant mt-1.5 mb-0 flex items-center gap-1.5">
+                            <span class="material-symbols-outlined text-xs text-primary">info</span> {{ group.explanation }}
+                        </p>
+                        {% endif %}
                     </div>
-
-                    <div class="bg-surface-container-lowest rounded overflow-x-auto text-sm border border-outline-variant mt-4">
-                        <table class="w-full text-left border-collapse">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-sm">
                             <thead class="bg-surface-container-low border-b border-outline-variant">
                                 <tr>
                                     <th class="px-4 py-2 font-medium text-on-surface w-24">Year</th>
-                                    <th class="px-4 py-2 font-medium text-on-surface w-16">Section</th>
+                                    <th class="px-4 py-2 font-medium text-on-surface w-20">Q#</th>
                                     <th class="px-4 py-2 font-medium text-on-surface">Question</th>
-                                    <th class="px-4 py-2 font-medium text-on-surface w-32">Match Type</th>
                                     <th class="px-4 py-2 font-medium text-on-surface text-right w-24">Marks</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-outline-variant">
-                                {% for q in group.related_questions %}
+                                {% for q in group.questions %}
                                 <tr class="hover:bg-surface-container-lowest">
-                                    <td class="px-4 py-2 text-on-surface-variant whitespace-nowrap">
-                                        {{ q.academic_year }}
-                                        <div class="text-xs opacity-70">
-                                            Q{{ q.question_number }}{% if q.part %}({{ q.part }}){% endif %}
-                                        </div>
-                                    </td>
-                                    <td class="px-4 py-2 text-on-surface-variant text-center">
-                                        {% if q.section %} {{ q.section }} {% else %} - {% endif %}
+                                    <td class="px-4 py-2 text-on-surface-variant">{{ q.academic_year }}</td>
+                                    <td class="px-4 py-2 text-on-surface-variant font-medium">
+                                        Q{{ q.question_number }}{% if q.part %}({{ q.part }}){% endif %}
                                     </td>
                                     <td class="px-4 py-2 text-on-surface">{{ q.text }}</td>
-                                    <td class="px-4 py-2">
-                                        {% if q.repetition_type == "Exact Repeat" %}
-                                        <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-error-container text-on-error-container">
-                                            Exact Repeat
-                                        </span>
-                                        {% elif q.repetition_type == "Near Repeat" %}
-                                        <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-tertiary-container text-on-tertiary-container">
-                                            Near Repeat
-                                        </span>
-                                        {% elif q.repetition_type == "Same Concept" %}
-                                        <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-surface-variant text-on-surface-variant">
-                                            Same Concept
-                                        </span>
-                                        {% else %}
-                                        <span class="text-xs text-on-surface-variant opacity-70">Unique</span>
-                                        {% endif %}
-                                    </td>
-                                    <td class="px-4 py-2 text-right font-medium text-on-surface whitespace-nowrap">
-                                        {% if q.marks and q.marks != "Marks not available" %}
-                                            {{ q.marks }}
-                                        {% else %}
-                                            <span class="text-xs text-on-surface-variant opacity-70">Marks not available</span>
-                                        {% endif %}
+                                    <td class="px-4 py-2 text-right text-on-surface">
+                                        {% if q.marks and q.marks != "Marks not available" %}{{ q.marks }}{% else %}<span class="text-xs opacity-70">N/A</span>{% endif %}
                                     </td>
                                 </tr>
                                 {% endfor %}
@@ -164,6 +127,277 @@
                 {% endfor %}
             </div>
         </div>
+        {% endif %}
+
+
+        <!-- ============================================================ -->
+        <!-- SECTION 2: Very Close / Repeated Concepts                    -->
+        <!-- ============================================================ -->
+        {% if data.very_close %}
+        <div>
+            <div class="flex items-center gap-2 mb-4">
+                <span class="material-symbols-outlined text-tertiary">compare_arrows</span>
+                <h4 class="font-headline-md text-headline-md text-on-surface m-0">2. Very Close / Repeated Concepts</h4>
+                <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-tertiary-container text-on-tertiary-container">
+                    {{ data.very_close|length }} groups
+                </span>
+            </div>
+            <p class="text-sm text-on-surface-variant mb-4">Different wording but testing the same specific concept or learning objective — requires substantially similar preparation.</p>
+
+            <div class="space-y-4">
+                {% for group in data.very_close %}
+                <div class="bg-surface border border-outline-variant rounded-md shadow-sm overflow-hidden">
+                    <div class="px-5 py-3 border-b border-outline-variant" style="background: color-mix(in srgb, var(--md-sys-color-tertiary-container) 40%, transparent);">
+                        <div class="flex items-center justify-between flex-wrap gap-2">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <h5 class="font-semibold text-on-surface m-0">{{ group.topic }}</h5>
+                                <span class="px-2 py-0.5 rounded text-xs font-medium bg-tertiary-container text-on-tertiary-container">
+                                    {{ group.frequency }}&times; similar
+                                </span>
+                                {% if group.needs_review %}
+                                <span class="px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200 flex items-center gap-1">
+                                    <span class="material-symbols-outlined text-xs">flag</span> Needs Review
+                                </span>
+                                {% endif %}
+                            </div>
+                            <div class="text-sm text-on-surface-variant">
+                                Years: {{ group.years|join:", " }}
+                            </div>
+                        </div>
+                        {% if group.explanation %}
+                        <p class="text-xs text-on-surface-variant mt-1.5 mb-0 flex items-center gap-1.5">
+                            <span class="material-symbols-outlined text-xs text-tertiary">info</span> {{ group.explanation }}
+                        </p>
+                        {% endif %}
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead class="bg-surface-container-low border-b border-outline-variant">
+                                <tr>
+                                    <th class="px-4 py-2 font-medium text-on-surface w-24">Year</th>
+                                    <th class="px-4 py-2 font-medium text-on-surface w-20">Q#</th>
+                                    <th class="px-4 py-2 font-medium text-on-surface">Question</th>
+                                    <th class="px-4 py-2 font-medium text-on-surface text-right w-24">Marks</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-outline-variant">
+                                {% for q in group.questions %}
+                                <tr class="hover:bg-surface-container-lowest">
+                                    <td class="px-4 py-2 text-on-surface-variant">{{ q.academic_year }}</td>
+                                    <td class="px-4 py-2 text-on-surface-variant font-medium">
+                                        Q{{ q.question_number }}{% if q.part %}({{ q.part }}){% endif %}
+                                    </td>
+                                    <td class="px-4 py-2 text-on-surface">{{ q.text }}</td>
+                                    <td class="px-4 py-2 text-right text-on-surface">
+                                        {% if q.marks and q.marks != "Marks not available" %}{{ q.marks }}{% else %}<span class="text-xs opacity-70">N/A</span>{% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+
+        <!-- ============================================================ -->
+        <!-- SECTION 3: Same Broad Area                                   -->
+        <!-- ============================================================ -->
+        {% if data.same_broad_area %}
+        <div>
+            <div class="flex items-center gap-2 mb-4">
+                <span class="material-symbols-outlined text-secondary">category</span>
+                <h4 class="font-headline-md text-headline-md text-on-surface m-0">3. Same Broad Area</h4>
+                <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-secondary-container text-on-secondary-container">
+                    {{ data.same_broad_area|length }} groups
+                </span>
+            </div>
+            <p class="text-sm text-on-surface-variant mb-4">Questions from the same larger subject area but testing different specific concepts — not actual repeats.</p>
+
+            <div class="space-y-4">
+                {% for group in data.same_broad_area %}
+                <div class="bg-surface border border-outline-variant rounded-md shadow-sm overflow-hidden">
+                    <div class="px-5 py-3 border-b border-outline-variant" style="background: color-mix(in srgb, var(--md-sys-color-secondary-container) 40%, transparent);">
+                        <div class="flex items-center justify-between flex-wrap gap-2">
+                            <div class="flex items-center gap-2">
+                                <h5 class="font-semibold text-on-surface m-0">{{ group.broad_area }}</h5>
+                                <span class="px-2 py-0.5 rounded text-xs font-medium bg-secondary-container text-on-secondary-container">
+                                    {{ group.frequency }} questions
+                                </span>
+                            </div>
+                            <div class="text-sm text-on-surface-variant">
+                                Years: {{ group.years|join:", " }}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead class="bg-surface-container-low border-b border-outline-variant">
+                                <tr>
+                                    <th class="px-4 py-2 font-medium text-on-surface w-24">Year</th>
+                                    <th class="px-4 py-2 font-medium text-on-surface w-20">Q#</th>
+                                    <th class="px-4 py-2 font-medium text-on-surface w-48">Specific Concept</th>
+                                    <th class="px-4 py-2 font-medium text-on-surface">Question</th>
+                                    <th class="px-4 py-2 font-medium text-on-surface text-right w-24">Marks</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-outline-variant">
+                                {% for q in group.questions %}
+                                <tr class="hover:bg-surface-container-lowest">
+                                    <td class="px-4 py-2 text-on-surface-variant">{{ q.academic_year }}</td>
+                                    <td class="px-4 py-2 text-on-surface-variant font-medium">
+                                        Q{{ q.question_number }}{% if q.part %}({{ q.part }}){% endif %}
+                                    </td>
+                                    <td class="px-4 py-2 text-on-surface-variant font-medium">{{ q.specific_topic }}</td>
+                                    <td class="px-4 py-2 text-on-surface">{{ q.text }}</td>
+                                    <td class="px-4 py-2 text-right text-on-surface">
+                                        {% if q.marks and q.marks != "Marks not available" %}{{ q.marks }}{% else %}<span class="text-xs opacity-70">N/A</span>{% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+
+        <!-- ============================================================ -->
+        <!-- SECTION 4: Unique Questions                                  -->
+        <!-- ============================================================ -->
+        {% if data.unique %}
+        <div>
+            <div class="flex items-center gap-2 mb-4">
+                <span class="material-symbols-outlined text-on-surface-variant">fingerprint</span>
+                <h4 class="font-headline-md text-headline-md text-on-surface m-0">4. Unique Questions</h4>
+                <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-surface-variant text-on-surface-variant">
+                    {{ data.unique|length }} questions
+                </span>
+            </div>
+            <p class="text-sm text-on-surface-variant mb-4">Questions with no sufficiently similar counterpart in other compared papers.</p>
+
+            <div class="bg-surface border border-outline-variant rounded-md shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead class="bg-surface-container-low border-b border-outline-variant">
+                            <tr>
+                                <th class="px-4 py-2 font-medium text-on-surface w-24">Year</th>
+                                <th class="px-4 py-2 font-medium text-on-surface w-20">Q#</th>
+                                <th class="px-4 py-2 font-medium text-on-surface w-48">Core Concept</th>
+                                <th class="px-4 py-2 font-medium text-on-surface">Question</th>
+                                <th class="px-4 py-2 font-medium text-on-surface text-right w-24">Marks</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-outline-variant">
+                            {% for q in data.unique %}
+                            <tr class="hover:bg-surface-container-lowest">
+                                <td class="px-4 py-2 text-on-surface-variant">{{ q.academic_year }}</td>
+                                <td class="px-4 py-2 text-on-surface-variant font-medium">
+                                    Q{{ q.question_number }}{% if q.part %}({{ q.part }}){% endif %}
+                                </td>
+                                <td class="px-4 py-2 text-on-surface-variant font-medium">{{ q.topic }}</td>
+                                <td class="px-4 py-2 text-on-surface">{{ q.text }}</td>
+                                <td class="px-4 py-2 text-right text-on-surface">
+                                    {% if q.marks and q.marks != "Marks not available" %}{{ q.marks }}{% else %}<span class="text-xs opacity-70">N/A</span>{% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+
+        <!-- ============================================================ -->
+        <!-- SECTION 5: Universal Topic Frequency & Multi-Year Insights   -->
+        <!-- ============================================================ -->
+        {% if data.summary.repeated_topics %}
+        <div>
+            <div class="flex items-center gap-2 mb-4">
+                <span class="material-symbols-outlined text-primary">analytics</span>
+                <h4 class="font-headline-md text-headline-md text-on-surface m-0">5. Multi-Year Topic Frequency Insights</h4>
+            </div>
+
+            <div class="bg-surface border border-outline-variant rounded-md shadow-sm p-5">
+                <!-- Stats Row -->
+                <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6 pb-6 border-b border-outline-variant">
+                    <div class="text-center">
+                        <div class="text-lg font-bold text-on-surface">{{ data.summary.total_analyzed }}</div>
+                        <div class="text-xs text-on-surface-variant">Total Analyzed</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-lg font-bold text-error">{{ data.summary.exact_repeated_groups }}</div>
+                        <div class="text-xs text-on-surface-variant">Exact Repeated Groups</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-lg font-bold text-tertiary">{{ data.summary.very_close_groups }}</div>
+                        <div class="text-xs text-on-surface-variant">Very Close Groups</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-lg font-bold text-secondary">{{ data.summary.broad_area_groups }}</div>
+                        <div class="text-xs text-on-surface-variant">Broad Area Groups</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-lg font-bold text-primary">{{ data.summary.multi_year_topics_count }}</div>
+                        <div class="text-xs text-on-surface-variant">Multi-Year Topics</div>
+                    </div>
+                </div>
+
+                <!-- Repeated Topics Table -->
+                <h5 class="font-semibold text-on-surface mb-3">Frequently Examined Topics Across Papers</h5>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead class="bg-surface-container-low border-b border-outline-variant">
+                            <tr>
+                                <th class="px-4 py-2 font-medium text-on-surface">Academic Topic</th>
+                                <th class="px-4 py-2 font-medium text-on-surface text-center w-20">Times</th>
+                                <th class="px-4 py-2 font-medium text-on-surface text-center w-24">Total Marks</th>
+                                <th class="px-4 py-2 font-medium text-on-surface">Appearances by Academic Year</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-outline-variant">
+                            {% for topic in data.summary.repeated_topics %}
+                            <tr>
+                                <td class="px-4 py-2 font-medium text-on-surface">
+                                    {{ topic.topic }}
+                                    {% if topic.is_multi_year %}
+                                    <span class="ml-2 inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300">
+                                        Multi-Year
+                                    </span>
+                                    {% endif %}
+                                </td>
+                                <td class="px-4 py-2 text-center font-bold text-primary">{{ topic.count }}&times;</td>
+                                <td class="px-4 py-2 text-center font-mono text-on-surface-variant">
+                                    {% if topic.total_marks %}{{ topic.total_marks }} M{% else %}-{% endif %}
+                                </td>
+                                <td class="px-4 py-2 text-on-surface-variant">
+                                    {% for app in topic.appearances %}
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded text-xs bg-surface-container mr-1 mb-1 border border-outline-variant">
+                                            {{ app.year }} &mdash; {{ app.question_number }}
+                                            {% if app.category == 'Exact' %}
+                                            <span class="ml-1 text-[10px] text-error font-semibold">[Exact]</span>
+                                            {% elif app.category == 'Similar' %}
+                                            <span class="ml-1 text-[10px] text-tertiary font-semibold">[Similar]</span>
+                                            {% endif %}
+                                        </span>
+                                    {% endfor %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        {% endif %}
 
     </div>
     {% else %}

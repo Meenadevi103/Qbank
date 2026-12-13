@@ -68,7 +68,7 @@ def download_report(request, subject_id):
     subject = get_object_or_404(Subject, pk=subject_id)
     analysis_data = get_cached_analysis(subject_id)
     
-    if not analysis_data or not analysis_data.get('groups'):
+    if not analysis_data or not (analysis_data.get('exact_repeated') or analysis_data.get('very_close') or analysis_data.get('same_broad_area') or analysis_data.get('unique')):
         return HttpResponse("No valid analysis data available for this subject.", status=404)
         
     buffer = io.BytesIO()
@@ -79,6 +79,7 @@ def download_report(request, subject_id):
     title_style = styles['Heading1']
     title_style.alignment = 1 # Center
     heading_style = styles['Heading2']
+    subheading_style = styles['Heading3']
     normal_style = styles['Normal']
     
     # PDF Elements
@@ -91,32 +92,38 @@ def download_report(request, subject_id):
         elements.append(Paragraph(f"Subject Code: {subject.code}", normal_style))
         elements.append(Spacer(1, 12))
         
-    elements.append(Paragraph(f"Total Papers Analyzed: {analysis_data['total_papers']}", normal_style))
-    elements.append(Paragraph(f"Total Questions Analyzed: {analysis_data['total_questions']}", normal_style))
+    elements.append(Paragraph(f"Total Papers Analyzed: {analysis_data.get('total_papers', 0)}", normal_style))
+    elements.append(Paragraph(f"Total Questions Analyzed: {analysis_data.get('total_questions', 0)}", normal_style))
     elements.append(Spacer(1, 24))
     
-    for group in analysis_data['groups']:
-        elements.append(Paragraph(f"Topic: {group['topic']}", heading_style))
+    def add_group_table(elements, group, title_prefix, is_broad_area=False):
+        elements.append(Paragraph(f"{title_prefix}: {group.get('topic') or group.get('broad_area')}", subheading_style))
         stats_text = (
-            f"Total Occurrences: {group['frequency']} | "
-            f"Distinct Papers: {group.get('distinct_papers', 0)} | "
-            f"Distinct Years: {group.get('distinct_years', len(group['years']))}<br/>"
-            f"Observed in Academic Years: {', '.join(group['years'])}"
+            f"Total Questions: {group.get('frequency', 0)} | "
+            f"Observed in Academic Years: {', '.join(group.get('years', []))}"
         )
         elements.append(Paragraph(stats_text, normal_style))
-        elements.append(Spacer(1, 12))
+        if group.get('explanation'):
+            elements.append(Paragraph(f"<i>Analysis: {group.get('explanation')}</i>", normal_style))
+        elements.append(Spacer(1, 10))
         
-        # Build table data
-        table_data = [['Year', 'Question', 'Section', 'Type', 'Marks']]
-        for q in group['related_questions']:
-            q_text = Paragraph(q['text'], normal_style)
-            year_text = Paragraph(f"{q['academic_year']}<br/><font size=8>Q{q['question_number']}{'('+q['part']+')' if q['part'] else ''}</font>", normal_style)
-            section_text = Paragraph(q.get('section') or '-', normal_style)
-            rep_type = Paragraph(q.get('repetition_type', 'Unique'), normal_style)
-            marks = Paragraph(q.get('marks', 'N/A'), normal_style)
-            table_data.append([year_text, q_text, section_text, rep_type, marks])
+        if is_broad_area:
+            table_data = [['Year', 'Question', 'Specific Topic', 'Marks']]
+        else:
+            table_data = [['Year', 'Question', 'Marks']]
             
-        t = Table(table_data, colWidths=[50, 240, 40, 80, 102], repeatRows=1)
+        for q in group.get('questions', []):
+            q_text = Paragraph(q['text'], normal_style)
+            year_text = Paragraph(f"{q['academic_year']}<br/><font size=8>Q{q['question_number']}{'('+q['part']+')' if q.get('part') else ''}</font>", normal_style)
+            marks = Paragraph(str(q.get('marks') or 'N/A'), normal_style)
+            
+            if is_broad_area:
+                topic_text = Paragraph(q.get('specific_topic') or '-', normal_style)
+                table_data.append([year_text, q_text, topic_text, marks])
+            else:
+                table_data.append([year_text, q_text, marks])
+            
+        t = Table(table_data, colWidths=[50, 290, 100, 62] if is_broad_area else [60, 380, 62], repeatRows=1)
         t.setStyle(TableStyle([
             ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#e2e8f0')),
             ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
@@ -129,6 +136,50 @@ def download_report(request, subject_id):
             ('VALIGN', (0, 0), (-1, -1), 'TOP'),
         ]))
         
+        elements.append(t)
+        elements.append(Spacer(1, 24))
+
+    if analysis_data.get('exact_repeated'):
+        elements.append(Paragraph("1. Exact Repeated Questions", heading_style))
+        elements.append(Spacer(1, 12))
+        for group in analysis_data['exact_repeated']:
+            add_group_table(elements, group, "Topic")
+            
+    if analysis_data.get('very_close'):
+        elements.append(Paragraph("2. Very Close / Repeated Concepts", heading_style))
+        elements.append(Spacer(1, 12))
+        for group in analysis_data['very_close']:
+            add_group_table(elements, group, "Topic")
+            
+    if analysis_data.get('same_broad_area'):
+        elements.append(Paragraph("3. Same Broad Area", heading_style))
+        elements.append(Spacer(1, 12))
+        for group in analysis_data['same_broad_area']:
+            add_group_table(elements, group, "Broad Area", is_broad_area=True)
+            
+    if analysis_data.get('unique'):
+        elements.append(Paragraph("4. Unique Questions", heading_style))
+        elements.append(Spacer(1, 12))
+        table_data = [['Year', 'Question', 'Topic', 'Marks']]
+        for q in analysis_data['unique']:
+            q_text = Paragraph(q['text'], normal_style)
+            year_text = Paragraph(f"{q['academic_year']}<br/><font size=8>Q{q['question_number']}{'('+q['part']+')' if q.get('part') else ''}</font>", normal_style)
+            topic_text = Paragraph(q.get('topic') or '-', normal_style)
+            marks = Paragraph(str(q.get('marks') or 'N/A'), normal_style)
+            table_data.append([year_text, q_text, topic_text, marks])
+            
+        t = Table(table_data, colWidths=[50, 290, 100, 62], repeatRows=1)
+        t.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#e2e8f0')),
+            ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
+            ('ALIGN', (0, 0), (-1, 0), 'LEFT'),
+            ('ALIGN', (-1, 0), (-1, -1), 'RIGHT'),
+            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
+            ('BACKGROUND', (0, 1), (-1, -1), colors.white),
+            ('GRID', (0, 0), (-1, -1), 1, colors.HexColor('#cbd5e1')),
+            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+        ]))
         elements.append(t)
         elements.append(Spacer(1, 24))
         

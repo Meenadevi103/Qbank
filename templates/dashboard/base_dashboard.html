@@ -14,7 +14,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
     
     <!-- Custom Dashboard CSS -->
-    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}?v=2">
     
     {% block extra_css %}{% endblock %}
 </head>
@@ -25,43 +25,73 @@
 
     <!-- Sidebar -->
     <aside class="sidebar" id="sidebar">
-        <a href="{% url 'dashboard:home' %}" class="brand">
-            <i class="bi bi-shield-lock-fill me-2"></i> QBank Admin
+        <a href="{% url 'dashboard:home' %}" class="brand" aria-label="Rajagiri PaperVault Admin">
+            <img src="{% static 'img/rajagiri-papervault-logo.png' %}" alt="Rajagiri PaperVault" style="height: 58px; width: auto; max-width: 100%; object-fit: contain;">
         </a>
         <div class="sidebar-nav">
+            {% with url_name=request.resolver_match.url_name %}
             <ul class="nav flex-column">
                 <li class="nav-item">
-                    <a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'dashboard:home' %}">
+                    <a class="nav-link {% if url_name == 'home' %}active{% endif %}" href="{% url 'dashboard:home' %}">
                         <i class="bi bi-house-door"></i> Dashboard
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link {% if request.resolver_match.url_name == 'departments' %}active{% endif %}" href="{% url 'dashboard:departments' %}">
-                        <i class="bi bi-building"></i> Departments
+                    <a class="nav-link justify-content-between {% if url_name == 'paper_submissions' or url_name == 'submission_edit' %}active{% endif %}" href="{% url 'dashboard:paper_submissions' %}">
+                        <span><i class="bi bi-inbox"></i> Paper Submissions</span>
+                        {% if pending_submissions_count %}
+                        <span class="badge rounded-pill bg-warning text-dark">{{ pending_submissions_count }}</span>
+                        {% endif %}
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link {% if request.resolver_match.url_name == 'courses' %}active{% endif %}" href="{% url 'dashboard:courses' %}">
-                        <i class="bi bi-mortarboard"></i> Courses
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link {% if request.resolver_match.url_name == 'semesters' %}active{% endif %}" href="{% url 'dashboard:semesters' %}">
-                        <i class="bi bi-journal-album"></i> Semesters
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link {% if request.resolver_match.url_name == 'subjects' %}active{% endif %}" href="{% url 'dashboard:subjects' %}">
-                        <i class="bi bi-book"></i> Subjects
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link {% if request.resolver_match.url_name == 'papers' %}active{% endif %}" href="{% url 'dashboard:papers' %}">
+                    <a class="nav-link {% if url_name == 'papers' or url_name == 'paper_create' or url_name == 'paper_update' or url_name == 'paper_correction' or url_name == 'questions' %}active{% endif %}" href="{% url 'dashboard:papers' %}">
                         <i class="bi bi-file-earmark-pdf"></i> Question Papers
                     </a>
                 </li>
 
+                {% with academics_urls="departments,department_create,department_update,courses,course_create,course_update,semesters,semester_create,semester_update,subjects,subject_create,subject_update" %}
+                {% with is_academics=url_name|default:"" %}
+                <li class="nav-item mt-1">
+                    <button
+                        class="nav-link sidebar-group-toggle justify-content-between {% if url_name in 'departments,department_create,department_update,courses,course_create,course_update,semesters,semester_create,semester_update,subjects,subject_create,subject_update' %}text-primary fw-semibold{% endif %}"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#academicsCollapse"
+                        aria-expanded="{% if url_name in 'departments,department_create,department_update,courses,course_create,course_update,semesters,semester_create,semester_update,subjects,subject_create,subject_update' %}true{% else %}false{% endif %}"
+                        aria-controls="academicsCollapse">
+                        <span><i class="bi bi-mortarboard"></i> Academics</span>
+                        <i class="bi bi-chevron-down chevron-icon me-0"></i>
+                    </button>
+                    <div class="collapse {% if url_name in 'departments,department_create,department_update,courses,course_create,course_update,semesters,semester_create,semester_update,subjects,subject_create,subject_update' %}show{% endif %}" id="academicsCollapse">
+                        <ul class="nav flex-column sidebar-submenu">
+                            <li class="nav-item">
+                                <a class="nav-link {% if url_name in 'departments,department_create,department_update' %}active{% endif %}" href="{% url 'dashboard:departments' %}">
+                                    <i class="bi bi-building"></i> Departments
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link {% if url_name in 'courses,course_create,course_update' %}active{% endif %}" href="{% url 'dashboard:courses' %}">
+                                    <i class="bi bi-diagram-3"></i> Programmes
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link {% if url_name in 'semesters,semester_create,semester_update' %}active{% endif %}" href="{% url 'dashboard:semesters' %}">
+                                    <i class="bi bi-journal-album"></i> Semesters
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link {% if url_name in 'subjects,subject_create,subject_update' %}active{% endif %}" href="{% url 'dashboard:subjects' %}">
+                                    <i class="bi bi-book"></i> Subjects
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </li>
+                {% endwith %}
+                {% endwith %}
             </ul>
+            {% endwith %}
         </div>
         <div class="sidebar-footer">
             <a href="{% url 'admin:logout' %}" class="btn btn-outline-danger w-100 d-flex justify-content-center align-items-center">
@@ -75,7 +105,7 @@
         <!-- Top Navbar -->
         <header class="top-navbar">
             <div class="d-flex align-items-center">
-                <button class="btn btn-light d-lg-none me-3" id="sidebarToggle">
+                <button class="btn btn-light d-lg-none me-3" id="sidebarToggle" type="button" aria-label="Toggle menu" aria-controls="sidebar">
                     <i class="bi bi-list fs-4"></i>
                 </button>
                 <h1 class="page-title">{% block page_title %}Dashboard{% endblock %}</h1>

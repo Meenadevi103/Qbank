@@ -4,22 +4,17 @@
 
 {% block content %}
 <div class="max-w-container-max mx-auto px-gutter py-8">
-    <nav aria-label="breadcrumb" class="mb-8">
-        <ol class="flex text-label-md text-on-surface-variant">
-            <li><a href="{% url 'core:home' %}" class="hover:text-primary transition-colors no-underline">Home</a></li>
-            <li class="mx-2">/</li>
-            <li class="text-primary font-medium" aria-current="page">Departments</li>
-        </ol>
-    </nav>
+    {% url 'departments:department_list' as dept_search_url %}
+    {% include 'partials/breadcrumb_search_row.html' with search_action=dept_search_url search_placeholder="Search departments..." search_query=q search_scope="departments" show_clear=True %}
 
-    <div class="mb-12 text-center">
-        <h2 class="font-display-lg text-display-lg text-primary mb-4">Departments</h2>
+    <div class="mb-8 text-center">
+        <h2 class="font-display-lg text-display-lg text-primary mb-2">Departments</h2>
         <p class="font-body-lg text-body-lg text-on-surface-variant">Select a department to view available question papers.</p>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" data-recent-container="department">
         {% for dept in departments %}
-        <a href="{% url 'departments:department_detail' dept.id %}" class="dept-card group bg-surface-container-lowest p-8 border border-outline-variant rounded-lg transition-all duration-300 flex flex-col items-center text-center hover:border-secondary no-underline">
+        <a href="{% url 'departments:department_detail' dept.id %}" data-recent-id="{{ dept.id }}" class="dept-card group bg-surface-container-lowest p-8 border border-outline-variant rounded-lg transition-all duration-300 flex flex-col items-center text-center hover:border-secondary no-underline">
             <div class="w-16 h-16 bg-surface-container-low rounded-full flex items-center justify-center mb-6 text-primary-container group-hover:bg-secondary-container group-hover:text-on-secondary-container transition-colors">
                 <span class="material-symbols-outlined text-4xl">
                     {% if 'Computer' in dept.name %}computer
@@ -44,7 +39,12 @@
         </a>
         {% empty %}
         <div class="col-span-full text-center py-10">
+            {% if q %}
+            <p class="text-on-surface-variant text-lg mb-4">No departments match "{{ q }}".</p>
+            <a href="{% url 'departments:department_list' %}" class="inline-flex items-center justify-center px-6 py-2.5 bg-primary text-on-primary rounded-full font-label-md hover:opacity-90 no-underline text-sm">Clear search</a>
+            {% else %}
             <p class="text-on-surface-variant text-lg">No departments available at the moment.</p>
+            {% endif %}
         </div>
         {% endfor %}
     </div>

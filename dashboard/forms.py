@@ -1,7 +1,7 @@
 from django import forms
 from departments.models import Department, Course, Semester
 from subjects.models import Subject
-from papers.models import QuestionPaper
+from papers.models import PaperSubmission, QuestionPaper
 
 class DashboardBaseForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
@@ -22,29 +22,68 @@ class DepartmentForm(DashboardBaseForm):
 class CourseForm(DashboardBaseForm):
     class Meta:
         model = Course
-        fields = ['department', 'name']
+        fields = ['department', 'programme_type', 'name']
+        labels = {
+            'programme_type': 'Programme Type',
+            'name': 'Programme',
+        }
 
-class SemesterForm(DashboardBaseForm):
+
+class _ProgrammeFilterMixin(DashboardBaseForm):
+    """Adds Department and Programme Type filter dropdowns before Programme (course)."""
+    department = forms.ModelChoiceField(
+        queryset=Department.objects.order_by('name'),
+        required=False,
+        empty_label="Select Department",
+    )
+    programme_type = forms.ChoiceField(
+        choices=[('', 'Select Programme Type'), *Course.PROGRAMME_TYPE_CHOICES],
+        required=False,
+        label='Programme Type',
+    )
+
+    def _init_programme_hierarchy(self):
+        self.fields['course'].label = 'Programme'
+        dept_id = self.data.get('department') if self.data else None
+        ptype = self.data.get('programme_type') if self.data else None
+
+        if not self.data and self.instance.pk and getattr(self.instance, 'course_id', None):
+            dept_id = self.instance.course.department_id
+            ptype = self.instance.course.programme_type
+            self.fields['department'].initial = dept_id
+            self.fields['programme_type'].initial = ptype
+
+        qs = Course.objects.select_related('department').order_by('name')
+        if dept_id:
+            try:
+                qs = qs.filter(department_id=int(dept_id))
+            except (ValueError, TypeError):
+                pass
+        if ptype:
+            qs = qs.filter(programme_type=ptype)
+        self.fields['course'].queryset = qs
+
+
+class SemesterForm(_ProgrammeFilterMixin):
     class Meta:
         model = Semester
-        fields = ['course', 'number', 'name']
-        
+        fields = ['department', 'programme_type', 'course', 'number', 'name']
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields['course'].queryset = Course.objects.none()
-        # Wait, semesters depend on courses. A course belongs to a department. But the SemesterForm only has 'course' as a ForeignKey.
-        # So we can just let 'course' be all courses. Or we could add 'department' as a non-model field to filter courses, but for now we just show all courses.
-        self.fields['course'].queryset = Course.objects.all().order_by('name')
+        self._init_programme_hierarchy()
 
-class SubjectForm(DashboardBaseForm):
+
+class SubjectForm(_ProgrammeFilterMixin):
     class Meta:
         model = Subject
-        fields = ['course', 'semester', 'name', 'code']
+        fields = ['department', 'programme_type', 'course', 'semester', 'name', 'code']
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self._init_programme_hierarchy()
         self.fields['semester'].queryset = Semester.objects.none()
-        
+
         if 'course' in self.data:
             try:
                 course_id = int(self.data.get('course'))
@@ -54,16 +93,18 @@ class SubjectForm(DashboardBaseForm):
         elif self.instance.pk and self.instance.course:
             self.fields['semester'].queryset = self.instance.course.semesters.order_by('name')
 
-class QuestionPaperForm(DashboardBaseForm):
+
+class QuestionPaperForm(_ProgrammeFilterMixin):
     class Meta:
         model = QuestionPaper
-        fields = ['course', 'semester', 'subject', 'academic_year', 'exam_type', 'pdf_file']
-        
+        fields = ['department', 'programme_type', 'course', 'semester', 'subject', 'academic_year', 'exam_type', 'pdf_file']
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self._init_programme_hierarchy()
         self.fields['semester'].queryset = Semester.objects.none()
         self.fields['subject'].queryset = Subject.objects.none()
-        
+
         if 'course' in self.data:
             try:
                 course_id = int(self.data.get('course'))
@@ -72,7 +113,7 @@ class QuestionPaperForm(DashboardBaseForm):
                 pass
         elif self.instance.pk and self.instance.course:
             self.fields['semester'].queryset = self.instance.course.semesters.order_by('name')
-            
+
         if 'semester' in self.data:
             try:
                 semester_id = int(self.data.get('semester'))
@@ -81,3 +122,63 @@ class QuestionPaperForm(DashboardBaseForm):
                 pass
         elif self.instance.pk and self.instance.semester:
             self.fields['subject'].queryset = self.instance.semester.subjects.order_by('name')
+
+
+class PaperSubmissionEditForm(_ProgrammeFilterMixin):
+    class Meta:
+        model = PaperSubmission
+        fields = [
+            'department', 'programme_type', 'course', 'semester', 'subject',
+            'requested_subject_name', 'academic_year', 'exam_type', 'submitter_email',
+        ]
+        labels = {
+            'academic_year': 'Exam Year',
+            'requested_subject_name': 'Missing Subject Name (if not listed)',
+            'submitter_email': 'Submitter Email (optional)',
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._init_programme_hierarchy()
+        self.fields['subject'].required = False
+        self.fields['requested_subject_name'].required = False
+        self.fields['submitter_email'].required = False
+        self.fields['semester'].queryset = Semester.objects.none()
+        self.fields['subject'].queryset = Subject.objects.none()
+
+        if 'course' in self.data:
+            try:
+                course_id = int(self.data.get('course'))
+                self.fields['semester'].queryset = Semester.objects.filter(course_id=course_id).order_by('name')
+            except (ValueError, TypeError):
+                pass
+        elif self.instance.pk and self.instance.course:
+            self.fields['semester'].queryset = self.instance.course.semesters.order_by('name')
+
+        if 'semester' in self.data:
+            try:
+                semester_id = int(self.data.get('semester'))
+                self.fields['subject'].queryset = Subject.objects.filter(semester_id=semester_id).order_by('name')
+            except (ValueError, TypeError):
+                pass
+        elif self.instance.pk and self.instance.semester:
+            self.fields['subject'].queryset = self.instance.semester.subjects.order_by('name')
+
+    def clean(self):
+        cleaned = super().clean()
+        course = cleaned.get('course')
+        semester = cleaned.get('semester')
+        subject = cleaned.get('subject')
+        req_name = (cleaned.get('requested_subject_name') or '').strip()
+
+        if course and semester and semester.course_id != course.id:
+            self.add_error('semester', "Selected semester does not belong to the selected programme.")
+        if subject and semester and subject.semester_id != semester.id:
+            self.add_error('subject', "Selected subject does not belong to the selected semester.")
+        if not subject and not req_name:
+            self.add_error('subject', "Select a subject or enter a Missing Subject Name.")
+        if subject:
+            cleaned['requested_subject_name'] = ''
+        else:
+            cleaned['requested_subject_name'] = req_name
+        return cleaned

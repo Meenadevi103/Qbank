@@ -1,17 +1,29 @@
+import os
 import json
 import logging
 from collections import defaultdict
-from sklearn.cluster import AgglomerativeClustering
-from sklearn.metrics.pairwise import cosine_similarity
 import numpy as np
+from sklearn.metrics.pairwise import cosine_similarity
 
 from ai_analysis.models import ExtractedQuestion, SubjectAnalysisCache
 from subjects.models import Subject
-
-import re
-from sklearn.feature_extraction.text import TfidfVectorizer
+from ai_analysis.semantic_engine import (
+    clean_academic_text,
+    extract_academic_concept,
+    extract_question_facets,
+    form_repetition_groups,
+    build_topic_frequency_analysis,
+    compare_question_pair,
+)
 
 logger = logging.getLogger(__name__)
+
+def clean_ocr_text(text):
+    """
+    Universal academic text cleaner. Corrects common OCR artifacts without
+    altering mathematical formulas, chemical equations, or discipline-specific terminology.
+    """
+    return clean_academic_text(text)
 
 # Lazy loading of sentence transformer model to avoid memory overhead when not needed
 _model = None
@@ -19,10 +31,15 @@ _model = None
 def get_embedding_model():
     global _model
     if _model is None:
+        os.environ.setdefault("HF_HUB_OFFLINE", "1")
+        os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
         try:
             from sentence_transformers import SentenceTransformer
-            # BAAI/bge-small-en-v1.5 is excellent, but all-MiniLM-L6-v2 is smaller and faster for basic tasks
-            _model = SentenceTransformer('all-MiniLM-L6-v2')
+            # Prefer local cached weights without network lookups
+            try:
+                _model = SentenceTransformer('all-MiniLM-L6-v2', local_files_only=True)
+            except Exception:
+                _model = SentenceTransformer('all-MiniLM-L6-v2')
         except ImportError:
             raise ImportError("sentence-transformers is not installed.")
     return _model
@@ -31,43 +48,27 @@ def clean_question_text(text):
     """
     Strips out common section headers and exam instructions.
     """
-    text = re.sub(r'(?i)(SECTION\s+[A-Z].*|Answer\s+(ALL|any).*questions?|Each\s+question\s+carries.*|P\.T\.O\.?|PART\s*-\s*[A-Z].*)', '', text)
-    return text.strip()
+    return clean_academic_text(text)
 
 def clean_instructional_phrases(text):
     """
     Removes common instructional prefixes and suffixes to extract core concept.
+    Uses word boundaries to avoid mangling words like 'functional'.
     """
-    patterns = [
-        r"(?i)\bwhat( is| are)?\b",
-        r"(?i)\bhow( to| can)?\b",
-        r"(?i)\bexplain\b",
-        r"(?i)\bdiscuss\b",
-        r"(?i)\bdescribe\b",
-        r"(?i)\bstate\b",
-        r"(?i)\bdefine\b",
-        r"(?i)\bcompare\b",
-        r"(?i)\bdifferentiate\b",
-        r"(?i)\bimportance( of)?\b",
-        r"(?i)\brelevance( of| in)?\b",
-        r"(?i)\brole( of)?\b",
-        r"(?i)\buse( of)?\b",
-        r"(?i)\bwith( suitable)? example(s)?\b",
-        r"(?i)\bin the context of\b",
-        r"(?i)\bbriefly\b",
-        r"(?i)\b(short )?note( on)?\b",
-        r"(?i)\bwrite\b",
-        r"(?i)\bdetail\b",
-        r"(?i)\bconcept( of)?\b",
-        r"(?i)\bmeaning( of)?\b",
-        r"(?i)\bdo you mean by\b",
-        r"(?i)\billustrate\b",
-        r"(?i)\bgive\b",
-        r"(?i)\bany\b",
-        r"(?i)\bsuitable\b"
+    import re
+    text = text.lower()
+    
+    instructional_phrases = [
+        r"\b(?:what|how|why|when|where|who)\b(?:\s+(?:is|are|do|does|did|can|could|would|will|should))?",
+        r"\b(?:explain|describe|discuss|define|state|compare|differentiate|illustrate|elaborate|evaluate|analyze|outline|list|give|provide|mention|name|bring out|derive|write|note)\b(?:\s+(?:a|an|the|short|detailed|briefly|notes?|in detail|on|about|between))?",
+        r"\b(?:the|a|an|any)?\s*(?:concept|meaning|importance|relevance|role|use|function|feature|characteristic|advantage|disadvantage|merit|demerit|limitation|application|principle|difference|relationship|type|classification)s?\b(?:\s+(?:of|between|among|in))?",
+        r"\b(?:with|using|giving)\b\s+(?:the|a|an)?\s*(?:help of|suitable|relevant)?\s*(?:examples?|diagrams?|figures?|sketch(?:es)?|illustrations?|block diagrams?|architectures?)",
+        r"\b(?:in detail|briefly|do you mean by)\b",
+        r"\b(?:any\s+two|any\s+three|any\s+four)\b"
     ]
+    
     cleaned = text
-    for p in patterns:
+    for p in instructional_phrases:
         cleaned = re.sub(p, " ", cleaned)
     
     # Strip extra punctuation and spaces
@@ -75,219 +76,283 @@ def clean_instructional_phrases(text):
     cleaned = re.sub(r"\s+", " ", cleaned).strip()
     return cleaned
 
+def extract_core_topic(text):
+    """
+    Extracts a concise, normalized academic concept from a question across any discipline.
+    """
+    concept_title, _ = extract_academic_concept(text)
+    return concept_title
+
 def extract_topic_name(questions_texts):
     """
-    Finds a concise, meaningful label by selecting the shortest cleaned question text.
+    Finds a concise, meaningful label for a group of questions.
     """
-    cleaned_texts = [clean_instructional_phrases(q).strip() for q in questions_texts]
-    # Filter out empty or 1-word texts if possible
-    valid_texts = [q for q in cleaned_texts if len(q.split()) >= 1]
-    
-    if not valid_texts:
-        valid_texts = questions_texts
-        
-    valid_texts.sort(key=len)
-    best_candidate = valid_texts[0]
-    
-    # Capitalize first letter properly
-    if len(best_candidate) > 0:
-        best_candidate = best_candidate[0].upper() + best_candidate[1:]
-        
-    # Cap length to ~6 words
-    words = best_candidate.split()
-    if len(words) > 6:
-        best_candidate = " ".join(words[:6]) + "..."
-        
-    return best_candidate
+    if not questions_texts:
+        return "General Concept"
+    topics = [extract_core_topic(q) for q in questions_texts]
+    valid_topics = [t for t in topics if t.lower() != "general concept"]
+    if not valid_topics:
+        return "General Concept"
+    # Choose most frequent or shortest valid topic
+    return min(valid_topics, key=lambda x: len(x.split()))
 
-def perform_semantic_analysis(subject_id):
-    """
-    Performs semantic analysis on all ExtractedQuestions for a given subject.
-    Returns the grouped topics, frequencies, and years.
-    """
-    subject = Subject.objects.get(id=subject_id)
-    
-    # 1. Fetch all questions for this subject
-    questions = ExtractedQuestion.objects.filter(
-        question_paper__subject=subject
-    ).select_related('question_paper')
-    
-    if not questions.exists():
-        analysis_data = {"groups": [], "total_papers": 0, "total_questions": 0}
-        cache, _ = SubjectAnalysisCache.objects.get_or_create(subject=subject)
-        # The old report may refer to a paper that has since been deleted.
-        # Replace it with the current empty result rather than showing stale
-        # questions from a removed paper.
-        cache.results_json = analysis_data
-        cache.is_stale = False
-        cache.save(update_fields=['results_json', 'is_stale', 'last_computed'])
-        return analysis_data
-        
-    # Gather distinct papers for stats
-    papers = set(q.question_paper for q in questions)
-    
-    # Clean the texts for embedding, filtering out questions that are just generic instructions
-    valid_questions = []
-    texts = []
-    seen_questions = set()
-    for q in questions:
-        cleaned_text = clean_question_text(q.question_text)
-        # Check if the question has actual technical content beyond generic instructions
-        stripped_concept = clean_instructional_phrases(cleaned_text).strip()
-        if len(stripped_concept) >= 3:
-            # Deduplicate: skip if same text already seen for the same paper
-            dedup_key = (q.question_paper_id, cleaned_text.strip().lower())
-            if dedup_key not in seen_questions:
-                seen_questions.add(dedup_key)
-                valid_questions.append(q)
-                texts.append(cleaned_text)
-            
-    questions = valid_questions
+# ============================================================
+# Helper functions for the 4-category analysis
+# ============================================================
 
-    # Some PDFs contain only instructions or parser fragments.  In that case
-    # there is nothing meaningful to embed; cache an empty valid result rather
-    # than passing an empty list to sentence-transformers.
-    if not questions:
-        analysis_data = {
-            "groups": [],
-            "total_papers": len(papers),
-            "total_questions": 0,
-            "all_years": sorted(
-                {str(p.academic_year) for p in papers}, reverse=True
-            ),
+def _empty_analysis(total_papers, all_years):
+    """Returns an empty analysis data structure."""
+    return {
+        'total_papers': total_papers,
+        'total_questions': 0,
+        'all_years': all_years,
+        'exact_repeated': [],
+        'very_close': [],
+        'same_broad_area': [],
+        'unique': [],
+        'summary': {
+            'total_analyzed': 0,
+            'exact_repeated_groups': 0,
+            'very_close_groups': 0,
+            'broad_area_groups': 0,
+            'unique_count': 0,
+            'repeated_topics': [],
+            'all_topics': [],
+            'multi_year_topics_count': 0
         }
-        cache, _ = SubjectAnalysisCache.objects.get_or_create(subject=subject)
-        cache.results_json = analysis_data
-        cache.is_stale = False
-        cache.save(update_fields=['results_json', 'is_stale', 'last_computed'])
-        return analysis_data
-    
-    # 2. Generate Embeddings
-    model = get_embedding_model()
-    embeddings = model.encode(texts)
-    
-    # 3. Compute Cosine Similarity
-    sim_matrix = cosine_similarity(embeddings)
-    
-    # 4. Cluster the questions (Agglomerative Clustering)
-    distance_matrix = 1 - sim_matrix
-    np.fill_diagonal(distance_matrix, 0)
-    
-    if len(questions) == 1:
-        labels = [0]
-    else:
-        clustering = AgglomerativeClustering(
-            n_clusters=None, 
-            metric='precomputed', 
-            linkage='average',
-            distance_threshold=0.15
-        )
-        labels = clustering.fit_predict(distance_matrix)
-        
-    # 5. Group by label
-    groups = defaultdict(list)
-    for idx, label in enumerate(labels):
-        groups[label].append((questions[idx], texts[idx]))
-        
-    # 6. Format results for UI
-    merged_groups = {}
-    
-    for label, group_items in groups.items():
-        # group_items is a list of (ExtractedQuestion, cleaned_text)
-        group_qs = [item[0] for item in group_items]
-        group_texts = [item[1] for item in group_items]
-        
-        # Calculate distinct years
-        years = [str(q.question_paper.academic_year) for q in group_qs]
-        frequency = len(group_qs)
-        
-        # Extract Topic Name
-        topic_name = extract_topic_name(group_texts)
-        
-        # Format related questions as dicts
-        related_questions = []
-        for q in group_qs:
-            q_idx = questions.index(q)
-            q_dict = {
-                'id': q.id,
-                'text': clean_question_text(q.question_text),
-                'academic_year': q.question_paper.academic_year,
-                'exam_type': q.question_paper.exam_type,
-                'question_number': q.question_number,
-                'part': q.part,
-                'section': q.section,
-                'marks': q.marks if q.marks else "Marks not available",
-                'embedding_idx': q_idx,
-                'question_paper_id': q.question_paper_id
-            }
-            related_questions.append(q_dict)
-            
-        if topic_name in merged_groups:
-            merged_groups[topic_name]['frequency'] += frequency
-            merged_groups[topic_name]['years'].extend(years)
-            merged_groups[topic_name]['related_questions'].extend(related_questions)
-        else:
-            merged_groups[topic_name] = {
-                'topic': topic_name,
-                'frequency': frequency,
-                'years': years,
-                'related_questions': related_questions
-            }
-            
-    result_groups = []
-    for topic_name, group_data in merged_groups.items():
-        group_data['years'] = sorted(list(set(group_data['years'])), reverse=True)
-        
-        # Calculate repetition type for each question in the merged group
-        group_qs = group_data['related_questions']
-        
-        if len(group_qs) == 1:
-            group_qs[0]['repetition_type'] = "Unique"
-        else:
-            for i, q1 in enumerate(group_qs):
-                max_sim = 0
-                idx1 = q1['embedding_idx']
-                for j, q2 in enumerate(group_qs):
-                    if i != j:
-                        idx2 = q2['embedding_idx']
-                        sim = sim_matrix[idx1][idx2]
-                        if sim > max_sim:
-                            max_sim = sim
-                            
-                if max_sim > 0.95:
-                    q1['repetition_type'] = "Exact Repeat"
-                elif max_sim > 0.85:
-                    q1['repetition_type'] = "Near Repeat"
-                else:
-                    q1['repetition_type'] = "Same Concept"
-                    
-        # Remove embedding_idx before sending to UI
-        for q in group_qs:
-            q.pop('embedding_idx', None)
-        
-        # Calculate distinct papers
-        paper_ids = set(q['question_paper_id'] for q in group_qs)
-        group_data['distinct_papers'] = len(paper_ids)
-        group_data['distinct_years'] = len(group_data['years'])
-            
-        result_groups.append(group_data)
-        
-    # Sort groups by frequency (highest first)
-    result_groups.sort(key=lambda x: x['frequency'], reverse=True)
-    
-    analysis_data = {
-        'total_papers': len(papers),
-        'total_questions': len(questions),
-        'groups': result_groups,
-        'all_years': sorted(list(set(str(p.academic_year) for p in papers)), reverse=True)
     }
-    
-    # 7. Cache the results
-    cache, created = SubjectAnalysisCache.objects.get_or_create(subject=subject)
+
+def _save_cache(subject, analysis_data):
+    """Saves analysis data to the cache."""
+    cache, _ = SubjectAnalysisCache.objects.get_or_create(subject=subject)
     cache.results_json = analysis_data
     cache.is_stale = False
     cache.save()
-    
+
+def _format_question(q, text, topic=None, facets=None):
+    """Formats an ExtractedQuestion into a structured dict for the UI."""
+    result = {
+        'id': q.id,
+        'text': text,
+        'academic_year': str(q.question_paper.academic_year),
+        'exam_type': q.question_paper.exam_type,
+        'question_number': q.question_number,
+        'part': q.part,
+        'section': q.section,
+        'marks': q.marks if q.marks else "Marks not available",
+        'question_paper_id': q.question_paper_id
+    }
+    if topic:
+        result['topic'] = topic
+    if facets:
+        result['intent'] = facets.get('intent', 'GENERAL')
+        result['concept'] = facets.get('concept_label', '')
+        result['is_numerical'] = facets.get('is_numerical', False)
+    return result
+
+def _get_short_topic(text):
+    """Extracts a short topic label from question text."""
+    return extract_core_topic(text)
+
+def _format_group_data(groups_struct, questions, texts, facets_list):
+    """Formats structured clique groups for Exact/Close categories."""
+    result = []
+    for g in groups_struct:
+        indices = g['indices']
+        qs = [_format_question(questions[i], texts[i], facets=facets_list[i]) for i in indices]
+        qs.sort(key=lambda x: x['academic_year'], reverse=True)
+        years = sorted(set(q['academic_year'] for q in qs), reverse=True)
+        rep_idx = g.get('representative_idx', indices[0])
+        result.append({
+            'topic': g['topic'],
+            'questions': qs,
+            'years': years,
+            'frequency': len(qs),
+            'distinct_papers': len(set(q['question_paper_id'] for q in qs)),
+            'similarity_score': g.get('avg_score', 0.90),
+            'confidence': g.get('avg_confidence', 0.85),
+            'explanation': g.get('explanation', ''),
+            'needs_review': g.get('needs_review', False),
+            'representative_question': texts[rep_idx] if rep_idx < len(texts) else texts[indices[0]]
+        })
+    result.sort(key=lambda x: x['frequency'], reverse=True)
+    return result
+
+# ============================================================
+# Main analysis function
+# ============================================================
+
+def perform_semantic_analysis(subject_id):
+    """
+    Performs calibrated semantic analysis on all ExtractedQuestions for a given subject.
+    Classifies every question across any academic discipline into exactly one of 4 categories:
+
+    1. EXACT REPEATED   – Essentially identical meaning and expected answer across multiple papers
+    2. VERY CLOSE       – Same specific concept/learning objective with difference in wording/scope
+    3. SAME BROAD AREA  – Same larger academic discipline area, but different specific concepts
+    4. UNIQUE           – No sufficiently similar counterpart in compared papers
+
+    Guarantees:
+    - Domain-agnostic support across any department, course, or subject.
+    - No transitive chaining errors via strict clique-consistent clustering.
+    - Discrimination between theoretical and numerical questions.
+    - Explanation and calibrated confidence for every grouping.
+    - Full multi-year topic frequency and marks insights.
+    """
+    subject = Subject.objects.get(id=subject_id)
+
+    # 1. Fetch all successfully extracted questions for this subject
+    questions = ExtractedQuestion.objects.filter(
+        question_paper__subject=subject
+    ).select_related('question_paper')
+
+    if not questions.exists():
+        analysis_data = _empty_analysis(0, [])
+        _save_cache(subject, analysis_data)
+        return analysis_data
+
+    # Gather distinct papers for stats
+    papers = set(q.question_paper for q in questions)
+    all_years = sorted(list(set(str(p.academic_year) for p in papers)), reverse=True)
+
+    # Clean and deduplicate questions within the same paper
+    valid_questions = []
+    texts = []
+    facets_list = []
+    seen_questions = set()
+
+    for q in questions:
+        cleaned_text = clean_academic_text(q.question_text)
+        if len(cleaned_text) < 5:
+            continue
+
+        dedup_key = (q.question_paper_id, cleaned_text.lower())
+        if dedup_key not in seen_questions:
+            seen_questions.add(dedup_key)
+            facets = extract_question_facets(cleaned_text)
+            valid_questions.append(q)
+            texts.append(cleaned_text)
+            facets_list.append(facets)
+
+    questions = valid_questions
+
+    if not questions:
+        analysis_data = _empty_analysis(len(papers), all_years)
+        _save_cache(subject, analysis_data)
+        return analysis_data
+
+    # If only 1 paper exists, all questions are unique (nothing to compare across papers)
+    if len(papers) < 2:
+        unique_data = []
+        for i, q in enumerate(questions):
+            q_data = _format_question(q, texts[i], facets=facets_list[i])
+            q_data['topic'] = facets_list[i]['concept_label']
+            unique_data.append(q_data)
+
+        topic_insights = build_topic_frequency_analysis(
+            questions, [], [], [], unique_data
+        )
+
+        analysis_data = {
+            'total_papers': len(papers),
+            'total_questions': len(questions),
+            'all_years': all_years,
+            'exact_repeated': [],
+            'very_close': [],
+            'same_broad_area': [],
+            'unique': unique_data,
+            'summary': {
+                'total_analyzed': len(questions),
+                'exact_repeated_groups': 0,
+                'very_close_groups': 0,
+                'broad_area_groups': 0,
+                'unique_count': len(unique_data),
+                'repeated_topics': [],
+                'all_topics': topic_insights,
+                'multi_year_topics_count': 0
+            }
+        }
+        _save_cache(subject, analysis_data)
+        return analysis_data
+
+    # 2. Generate Sentence Transformer Embeddings
+    model = get_embedding_model()
+    embeddings = model.encode(texts, convert_to_numpy=True, normalize_embeddings=True)
+
+    # 3. Compute Cosine Similarity Matrix
+    sim_matrix = cosine_similarity(embeddings)
+
+    # 4. Form Repetition Groups via Clique Consistency
+    exact_groups, close_groups, broad_groups, unique_indices = form_repetition_groups(
+        questions, facets_list, sim_matrix
+    )
+
+    # 5. Format results for UI & Templates
+    exact_repeated_data = _format_group_data(exact_groups, questions, texts, facets_list)
+    very_close_data = _format_group_data(close_groups, questions, texts, facets_list)
+
+    # Same Broad Area format
+    broad_area_data = []
+    for g in broad_groups:
+        indices = g['indices']
+        qs = []
+        for i in indices:
+            q_data = _format_question(questions[i], texts[i], facets=facets_list[i])
+            q_data['specific_topic'] = facets_list[i]['concept_label']
+            qs.append(q_data)
+        qs.sort(key=lambda x: x['academic_year'], reverse=True)
+        years = sorted(set(q['academic_year'] for q in qs), reverse=True)
+        rep_idx = g.get('representative_idx', indices[0])
+        broad_area_data.append({
+            'broad_area': g['topic'],
+            'questions': qs,
+            'years': years,
+            'frequency': len(qs),
+            'similarity_score': g.get('avg_score', 0.60),
+            'explanation': g.get('explanation', ''),
+            'representative_question': texts[rep_idx] if rep_idx < len(texts) else texts[indices[0]]
+        })
+    broad_area_data.sort(key=lambda x: x['frequency'], reverse=True)
+
+    # Unique questions format
+    unique_data = []
+    for i in unique_indices:
+        q_data = _format_question(questions[i], texts[i], facets=facets_list[i])
+        q_data['topic'] = facets_list[i]['concept_label']
+        unique_data.append(q_data)
+    unique_data.sort(key=lambda x: x['academic_year'], reverse=True)
+
+    # 6. Universal Topic Frequency & Multi-Year Insights
+    topic_insights = build_topic_frequency_analysis(
+        questions, exact_repeated_data, very_close_data, broad_area_data, unique_data
+    )
+
+    # Summary
+    summary = {
+        'total_analyzed': len(questions),
+        'exact_repeated_groups': len(exact_repeated_data),
+        'very_close_groups': len(very_close_data),
+        'broad_area_groups': len(broad_area_data),
+        'unique_count': len(unique_data),
+        'repeated_topics': [t for t in topic_insights if t['has_repetition']],
+        'all_topics': topic_insights,
+        'multi_year_topics_count': sum(1 for t in topic_insights if t['is_multi_year'])
+    }
+
+    analysis_data = {
+        'total_papers': len(papers),
+        'total_questions': len(questions),
+        'all_years': all_years,
+        'exact_repeated': exact_repeated_data,
+        'very_close': very_close_data,
+        'same_broad_area': broad_area_data,
+        'unique': unique_data,
+        'summary': summary,
+    }
+
+    # 7. Cache the results
+    _save_cache(subject, analysis_data)
+
     return analysis_data
 
 def get_cached_analysis(subject_id):
@@ -296,5 +361,4 @@ def get_cached_analysis(subject_id):
     """
     subject = Subject.objects.get(id=subject_id)
     cache, created = SubjectAnalysisCache.objects.get_or_create(subject=subject)
-    
     return cache.results_json

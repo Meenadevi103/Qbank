@@ -130,6 +130,12 @@ python manage.py test ai_analysis.tests
 
 ---
 
+## Hosted Demo Deployment (PythonAnywhere)
+
+For lightweight hosting without installing PaddleOCR, PyTorch, or embedding models, use `requirements-web.txt` and the sanitized `demo_bundle/` database & media. See [`PYTHONANYWHERE_DEPLOY.md`](PYTHONANYWHERE_DEPLOY.md) for the exact Python 3.11 setup, `DEBUG=False` `.env` configuration, WSGI file, and static/private media rules.
+
+---
+
 ## Quick Evaluator Demo Walkthrough
 
 1. **Browse & Download (Student):**

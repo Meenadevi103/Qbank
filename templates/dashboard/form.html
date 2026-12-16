@@ -55,6 +55,50 @@ document.addEventListener('DOMContentLoaded', function() {
     const courseSelect = document.getElementById('id_course');
     const semSelect = document.getElementById('id_semester');
     const subSelect = document.getElementById('id_subject');
+    const numChoiceSelect = document.getElementById('id_number_choice');
+    const customNumInput = document.getElementById('id_custom_number');
+    const customNumWrap = customNumInput ? customNumInput.closest('.mb-4') : null;
+    const courseTypes = {};
+
+    function updateSemesterNumberOptions(ptype) {
+        if (!numChoiceSelect) return;
+        const currentVal = numChoiceSelect.value;
+        let maxSem = 8;
+        if (ptype === 'PG') maxSem = 6;
+        else if (ptype === 'UG') maxSem = 8;
+        else if (ptype === 'INTEGRATED') maxSem = 10;
+
+        numChoiceSelect.innerHTML = '<option value="">Select Semester</option>';
+        for (let i = 1; i <= maxSem; i++) {
+            const opt = document.createElement('option');
+            opt.value = String(i);
+            opt.textContent = String(i);
+            numChoiceSelect.appendChild(opt);
+        }
+        const otherOpt = document.createElement('option');
+        otherOpt.value = '__OTHER__';
+        otherOpt.textContent = 'Other (Add Custom)...';
+        numChoiceSelect.appendChild(otherOpt);
+
+        if (Array.from(numChoiceSelect.options).some(o => o.value === currentVal)) {
+            numChoiceSelect.value = currentVal;
+        } else {
+            numChoiceSelect.value = '';
+        }
+        toggleCustomSemesterBox();
+    }
+
+    function toggleCustomSemesterBox() {
+        if (!numChoiceSelect || !customNumWrap) return;
+        const isOther = numChoiceSelect.value === '__OTHER__';
+        customNumWrap.classList.toggle('d-none', !isOther);
+        if (customNumInput) customNumInput.required = isOther;
+    }
+
+    if (numChoiceSelect) {
+        toggleCustomSemesterBox();
+        numChoiceSelect.addEventListener('change', toggleCustomSemesterBox);
+    }
     
     function resetSelect(el) {
         if (!el) return;
@@ -71,6 +115,7 @@ document.addEventListener('DOMContentLoaded', function() {
             .then(res => res.json())
             .then(data => {
                 data.forEach(item => {
+                    if (item.programme_type) courseTypes[String(item.id)] = item.programme_type;
                     const opt = document.createElement('option');
                     opt.value = item.id;
                     opt.textContent = item.name;
@@ -103,6 +148,7 @@ document.addEventListener('DOMContentLoaded', function() {
             resetSelect(courseSelect);
             resetSelect(semSelect);
             resetSelect(subSelect);
+            updateSemesterNumberOptions(ptype);
             if (deptId || ptype) {
                 const params = new URLSearchParams();
                 if (deptId) params.set('department_id', deptId);
@@ -122,13 +168,18 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    if (courseSelect && semSelect) {
+    if (courseSelect) {
         courseSelect.addEventListener('change', function() {
             const courseId = this.value;
-            resetSelect(semSelect);
-            resetSelect(subSelect);
-            if (courseId) {
-                fetchOptions(`/dashboard/ajax/get-semesters/?course_id=${courseId}`, semSelect);
+            if (courseTypes[String(courseId)]) {
+                updateSemesterNumberOptions(courseTypes[String(courseId)]);
+            }
+            if (semSelect) {
+                resetSelect(semSelect);
+                resetSelect(subSelect);
+                if (courseId) {
+                    fetchOptions(`/dashboard/ajax/get-semesters/?course_id=${courseId}`, semSelect);
+                }
             }
         });
     }

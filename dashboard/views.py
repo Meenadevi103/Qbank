@@ -538,7 +538,7 @@ def get_courses(request):
         courses = courses.filter(department_id=department_id)
     if programme_type:
         courses = courses.filter(programme_type=programme_type)
-    return JsonResponse(list(courses.order_by('name').values('id', 'name')), safe=False)
+    return JsonResponse(list(courses.order_by('name').values('id', 'name', 'programme_type')), safe=False)
 
 @staff_member_required(login_url='/admin-login/')
 def get_semesters(request):

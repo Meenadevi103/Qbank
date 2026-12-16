@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.shortcuts import render, get_object_or_404, redirect
 from django.http import FileResponse, Http404, JsonResponse
+from django.urls import reverse
 from departments.models import Course
 from departments.views import record_recent_department
 from subjects.models import Semester, Subject
@@ -13,13 +14,13 @@ def subject_detail(request, pk):
     record_recent_department(request, subject.course.department_id)
 
     if request.method == 'POST':
-        submission_form = SubjectPaperSubmissionForm(request.POST, request.FILES)
+        submission_form = SubjectPaperSubmissionForm(request.POST, request.FILES, subject=subject)
         if submission_form.is_valid():
             submission_form.save(subject)
             messages.success(request, "Paper submitted for review.")
             return redirect('papers:subject_detail', pk=subject.pk)
     else:
-        submission_form = SubjectPaperSubmissionForm()
+        submission_form = SubjectPaperSubmissionForm(subject=subject)
 
     papers = subject.papers.select_related('extraction_status').order_by('-academic_year')
     has_processed_paper = papers.filter(
@@ -66,7 +67,7 @@ def ajax_semesters(request):
     course_id = request.GET.get('course_id')
     if not course_id:
         return JsonResponse([], safe=False)
-    semesters = Semester.objects.filter(course_id=course_id).order_by('name')
+    semesters = Semester.objects.filter(course_id=course_id).order_by('number', 'name')
     return JsonResponse(list(semesters.values('id', 'name')), safe=False)
 
 
@@ -76,6 +77,27 @@ def ajax_subjects(request):
         return JsonResponse([], safe=False)
     subjects = Subject.objects.filter(semester_id=semester_id).order_by('name')
     return JsonResponse(list(subjects.values('id', 'name')), safe=False)
+
+
+def ajax_check_exists(request):
+    course_id = (request.GET.get('course_id') or '').strip()
+    subject_id = (request.GET.get('subject_id') or '').strip()
+    academic_year = (request.GET.get('academic_year') or '').strip()
+    if not (course_id.isdigit() and subject_id.isdigit() and academic_year):
+        return JsonResponse({'exists': False})
+
+    existing = QuestionPaper.objects.filter(
+        course_id=int(course_id),
+        subject_id=int(subject_id),
+        academic_year__iexact=academic_year,
+    ).first()
+    if existing:
+        return JsonResponse({
+            'exists': True,
+            'paper_id': existing.id,
+            'view_url': reverse('papers:view_paper', args=[existing.id]),
+        })
+    return JsonResponse({'exists': False})
 
 def view_paper(request, pk):
     paper = get_object_or_404(QuestionPaper, pk=pk)

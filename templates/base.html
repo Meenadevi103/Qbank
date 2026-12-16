@@ -30,10 +30,18 @@ tailwind.config = {darkMode: "class", theme: {extend: {colors: {"on-primary-cont
         background-image: radial-gradient(#004e890a 1px, transparent 1px);
         background-size: 24px 24px;
     }
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+        outline: 2px solid #003f14;
+        outline-offset: 2px;
+    }
 </style>
 {% block extra_css %}{% endblock %}
 </head>
 <body class="bg-surface font-body-md text-on-surface antialiased overflow-x-hidden">
+<a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:bg-primary focus:text-on-primary focus:px-4 focus:py-2 focus:rounded-full focus:text-sm focus:shadow-lg">Skip to main content</a>
 <!-- TopNavBar -->
 <header class="bg-surface dark:bg-surface-dim border-b border-outline-variant dark:border-outline sticky top-0 z-50 transition-all duration-300" id="main-nav">
     <div class="flex justify-between items-center gap-2 w-full px-3 sm:px-gutter max-w-container-max mx-auto min-h-[4rem] sm:min-h-[5rem] py-2">
@@ -49,7 +57,7 @@ tailwind.config = {darkMode: "class", theme: {extend: {colors: {"on-primary-cont
     </div>
 </header>
 
-<main>
+<main id="main-content" tabindex="-1">
     {% if messages %}
         <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0">
         {% for message in messages %}

@@ -9,9 +9,18 @@
 body {
     background-color: var(--secondary-bg);
     color: var(--dark-text);
-    font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    font-family: 'Inter', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
     margin: 0;
     overflow-x: hidden;
+}
+
+.sidebar-nav .nav-link:focus-visible,
+.sidebar-group-toggle:focus-visible,
+.btn:focus-visible,
+.form-control:focus-visible,
+.form-select:focus-visible {
+    outline: 3px solid var(--primary-color);
+    outline-offset: 2px;
 }
 
 /* Sidebar Styling */
@@ -82,6 +91,7 @@ body {
 /* Main Content Area */
 .main-content {
     margin-left: var(--sidebar-width);
+    min-width: 0;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
@@ -283,6 +293,26 @@ body {
     }
     .main-content {
         margin-left: 0;
+    }
+    .top-navbar {
+        padding: 0 1rem;
+    }
+    .top-navbar .page-title {
+        font-size: 1.05rem;
+    }
+    .stat-card {
+        padding: 1rem;
+    }
+    .stat-icon {
+        width: 48px;
+        height: 48px;
+        font-size: 1.4rem;
+        margin-right: 1rem;
+    }
+    .table-custom thead th,
+    .table-custom tbody td {
+        padding: 0.65rem 0.75rem;
+        font-size: 0.875rem;
     }
     .sidebar-overlay {
         position: fixed;

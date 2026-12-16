@@ -198,8 +198,13 @@
                     {% endif %}
                 </div>
 
+                <div id="student-exists-warning" class="hidden p-3 rounded bg-error-container text-on-error-container text-sm flex items-center justify-between gap-3">
+                    <span><strong>Already exists:</strong> A question paper for this programme, subject, and exam year is already published.</span>
+                    <a id="student-exists-link" href="#" target="_blank" class="underline font-medium shrink-0 text-on-error-container">View PDF</a>
+                </div>
+
                 <div class="pt-2">
-                    <button type="submit" class="inline-flex items-center gap-2 bg-primary text-on-primary px-6 py-3 rounded-full font-label-md hover:opacity-90 transition-opacity shadow-sm">
+                    <button id="student-submit-btn" type="submit" class="inline-flex items-center gap-2 bg-primary text-on-primary px-6 py-3 rounded-full font-label-md hover:opacity-90 disabled:opacity-50 transition-opacity shadow-sm">
                         <span class="material-symbols-outlined text-lg">send</span>
                         Submit for Review
                     </button>
@@ -234,6 +239,38 @@
         const selectWrapper = document.getElementById('subject-select-wrapper');
         const customWrapper = document.getElementById('subject-custom-wrapper');
         const customInput = document.getElementById('requested-subject-name');
+        const examYearEl = document.getElementById('student-exam-year');
+        const pdfInputEl = document.getElementById('student-pdf');
+        const existsWarnEl = document.getElementById('student-exists-warning');
+        const existsLinkEl = document.getElementById('student-exists-link');
+        const submitBtnEl = document.getElementById('student-submit-btn');
+
+        let existsTimer = null;
+        async function checkAlreadyExists() {
+            if (!existsWarnEl) return;
+            const courseId = courseEl.value;
+            const subjectId = subjectEl.value;
+            const year = (examYearEl && examYearEl.value || '').trim();
+            if (notListedEl.checked || !courseId || !subjectId || !year) {
+                existsWarnEl.classList.add('hidden');
+                if (submitBtnEl) submitBtnEl.disabled = false;
+                return;
+            }
+            try {
+                const url = `{% url 'papers:ajax_check_exists' %}?course_id=${encodeURIComponent(courseId)}&subject_id=${encodeURIComponent(subjectId)}&academic_year=${encodeURIComponent(year)}`;
+                const data = await (await fetch(url)).json();
+                if (data.exists) {
+                    existsWarnEl.classList.remove('hidden');
+                    if (existsLinkEl && data.view_url) existsLinkEl.href = data.view_url;
+                    if (submitBtnEl) submitBtnEl.disabled = true;
+                } else {
+                    existsWarnEl.classList.add('hidden');
+                    if (submitBtnEl) submitBtnEl.disabled = false;
+                }
+            } catch (e) {
+                existsWarnEl.classList.add('hidden');
+            }
+        }
 
         const initialPtype = "{{ submission_form.data.programme_type|default:'' }}";
         const initialCourse = "{{ submission_form.data.course|default:'' }}";
@@ -375,22 +412,41 @@
             recordRecent(`programme:${deptEl.value}:${ptypeEl.value}`, courseEl.value);
             sortByRecent(courseEl, `programme:${deptEl.value}:${ptypeEl.value}`);
             loadSemesters(courseEl.value);
+            checkAlreadyExists();
         });
         semesterEl.addEventListener('change', () => {
             recordRecent(`semester:${courseEl.value}`, semesterEl.value);
             sortByRecent(semesterEl, `semester:${courseEl.value}`);
             loadSubjects(semesterEl.value);
+            checkAlreadyExists();
         });
         subjectEl.addEventListener('change', () => {
             recordRecent(`subject:${semesterEl.value}`, subjectEl.value);
             sortByRecent(subjectEl, `subject:${semesterEl.value}`);
+            checkAlreadyExists();
         });
-        notListedEl.addEventListener('change', toggleSubjectMode);
+        if (examYearEl) {
+            examYearEl.addEventListener('input', () => {
+                clearTimeout(existsTimer);
+                existsTimer = setTimeout(checkAlreadyExists, 150);
+            });
+            examYearEl.addEventListener('change', checkAlreadyExists);
+            examYearEl.addEventListener('blur', checkAlreadyExists);
+        }
+        if (pdfInputEl) {
+            pdfInputEl.addEventListener('focus', checkAlreadyExists);
+            pdfInputEl.addEventListener('click', checkAlreadyExists);
+        }
+        notListedEl.addEventListener('change', () => {
+            toggleSubjectMode();
+            checkAlreadyExists();
+        });
 
         toggleSubjectMode();
         if (deptEl.value) {
             loadProgrammeTypes(deptEl.value, initialPtype);
         }
+        checkAlreadyExists();
     });
 </script>
 {% endblock %}

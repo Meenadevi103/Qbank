@@ -402,6 +402,55 @@ class StudentPaperSubmissionTests(TestCase):
         self.assertContains(all_resp, reverse('papers:view_paper', args=[paper.id]))
         self.assertContains(all_resp, reverse('papers:download_paper', args=[paper.id]))
 
+    def test_admin_semester_form_pg_ug_and_other(self):
+        from dashboard.forms import SemesterForm
+        ug_course = Course.objects.create(department=self.dept, programme_type=Course.PROGRAMME_TYPE_UG, name='BCA')
+
+        # PG course has 1..6 + __OTHER__ and no 'name' field
+        pg_form = SemesterForm(initial={'course': self.course.id}, data={'department': self.dept.id, 'programme_type': Course.PROGRAMME_TYPE_PG, 'course': self.course.id, 'number_choice': '5'})
+        self.assertNotIn('name', pg_form.fields)
+        pg_choices = [v for v, _ in pg_form.fields['number_choice'].choices]
+        self.assertEqual(pg_choices, ['', '1', '2', '3', '4', '5', '6', '__OTHER__'])
+        self.assertTrue(pg_form.is_valid())
+        sem5 = pg_form.save()
+        self.assertEqual(sem5.number, 5)
+        self.assertEqual(sem5.name, 'Semester 5')
+
+        # UG course has 1..8 + __OTHER__ and custom Other option works
+        ug_form = SemesterForm(data={'department': self.dept.id, 'programme_type': Course.PROGRAMME_TYPE_UG, 'course': ug_course.id, 'number_choice': '__OTHER__', 'custom_number': '9'})
+        ug_choices = [v for v, _ in ug_form.fields['number_choice'].choices]
+        self.assertEqual(ug_choices, ['', '1', '2', '3', '4', '5', '6', '7', '8', '__OTHER__'])
+        self.assertTrue(ug_form.is_valid())
+        sem9 = ug_form.save()
+        self.assertEqual(sem9.number, 9)
+        self.assertEqual(sem9.name, 'Semester 9')
+
+    def test_student_already_exists_check_and_block(self):
+        QuestionPaper.objects.create(
+            course=self.course, semester=self.sem, subject=self.subject,
+            academic_year='2024', pdf_file=self._pdf('existing2024.pdf', b'%PDF-1.4 existing'),
+        )
+        # AJAX endpoint detects existing paper
+        r_yes = self.client.get(reverse('papers:ajax_check_exists'), {
+            'course_id': self.course.id, 'subject_id': self.subject.id, 'academic_year': '2024',
+        })
+        self.assertTrue(r_yes.json()['exists'])
+
+        r_no = self.client.get(reverse('papers:ajax_check_exists'), {
+            'course_id': self.course.id, 'subject_id': self.subject.id, 'academic_year': '2025',
+        })
+        self.assertFalse(r_no.json()['exists'])
+
+        # Submitting duplicate (course, subject, year) shows Already exists and does not create submission
+        post_resp = self.client.post(
+            reverse('papers:subject_detail', args=[self.subject.id]),
+            {'academic_year': '2024', 'pdf_file': self._pdf('dup.pdf', b'%PDF-1.4 new-dup')},
+        )
+        self.assertEqual(post_resp.status_code, 200)
+        self.assertContains(post_resp, 'Already exists')
+        self.assertEqual(PaperSubmission.objects.count(), 0)
+
+
 
 
 

@@ -2,3 +2,4 @@ Django>=5.0,<6.0
 django-q2>=1.7.0
 reportlab>=4.0.0
 python-dotenv>=1.0.0
+

@@ -11,4 +11,5 @@ urlpatterns = [
     path('ajax/programmes/', views.ajax_programmes, name='ajax_programmes'),
     path('ajax/semesters/', views.ajax_semesters, name='ajax_semesters'),
     path('ajax/subjects/', views.ajax_subjects, name='ajax_subjects'),
+    path('ajax/check-exists/', views.ajax_check_exists, name='ajax_check_exists'),
 ]

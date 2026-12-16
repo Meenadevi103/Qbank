@@ -1,7 +1,7 @@
 from django import forms
 from departments.models import Course, Department, Semester
 from subjects.models import Subject
-from .models import PaperSubmission
+from .models import PaperSubmission, QuestionPaper
 
 
 def validate_pdf_upload(pdf_file):
@@ -102,6 +102,13 @@ class HomePaperSubmissionForm(forms.Form):
                 self.add_error('subject', "Selected subject does not belong to the selected semester.")
             cleaned['requested_subject_name'] = ''
 
+        year = cleaned.get('academic_year')
+        if not not_listed and course and subject and year:
+            if QuestionPaper.objects.filter(course=course, subject=subject, academic_year__iexact=year).exists():
+                raise forms.ValidationError(
+                    "Already exists: A question paper for this programme, subject, and exam year is already published."
+                )
+
         return cleaned
 
     def save(self):
@@ -123,6 +130,10 @@ class SubjectPaperSubmissionForm(forms.Form):
     submitter_email = forms.EmailField(required=False)
     pdf_file = forms.FileField()
 
+    def __init__(self, *args, subject=None, **kwargs):
+        self.target_subject = subject
+        super().__init__(*args, **kwargs)
+
     def clean_academic_year(self):
         year = (self.cleaned_data.get('academic_year') or '').strip()
         if not year:
@@ -131,6 +142,20 @@ class SubjectPaperSubmissionForm(forms.Form):
 
     def clean_pdf_file(self):
         return validate_pdf_upload(self.cleaned_data.get('pdf_file'))
+
+    def clean(self):
+        cleaned = super().clean()
+        year = cleaned.get('academic_year')
+        if self.target_subject and year:
+            if QuestionPaper.objects.filter(
+                course=self.target_subject.course,
+                subject=self.target_subject,
+                academic_year__iexact=year,
+            ).exists():
+                raise forms.ValidationError(
+                    "Already exists: A question paper for this programme, subject, and exam year is already published."
+                )
+        return cleaned
 
     def save(self, subject):
         data = self.cleaned_data

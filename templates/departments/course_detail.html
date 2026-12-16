@@ -14,9 +14,9 @@
         <p class="font-body-lg text-body-lg text-on-surface-variant">Select a semester to view subjects.</p>
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 justify-center" data-recent-container="semester:{{ course.id }}">
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 justify-center">
         {% for semester in semesters %}
-        <a href="{% url 'subjects:semester_detail' semester.id %}" data-recent-id="{{ semester.id }}" class="dept-card group bg-surface-container-lowest p-6 border border-outline-variant rounded-lg transition-all duration-300 flex flex-col items-center text-center hover:border-secondary no-underline">
+        <a href="{% url 'subjects:semester_detail' semester.id %}" class="dept-card group bg-surface-container-lowest p-6 border border-outline-variant rounded-lg transition-all duration-300 flex flex-col items-center text-center hover:border-secondary no-underline">
             <div class="w-14 h-14 bg-surface-container-low rounded-full flex items-center justify-center mb-4 text-primary-container group-hover:bg-secondary-container group-hover:text-on-secondary-container transition-colors">
                 <span class="material-symbols-outlined text-3xl">school</span>
             </div>

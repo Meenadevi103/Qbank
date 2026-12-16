@@ -65,13 +65,100 @@ class _ProgrammeFilterMixin(DashboardBaseForm):
 
 
 class SemesterForm(_ProgrammeFilterMixin):
+    number_choice = forms.ChoiceField(label='Semester', required=False)
+    custom_number = forms.IntegerField(
+        label='Custom Semester Number',
+        min_value=1,
+        required=False,
+        help_text='Enter a semester number if not listed in the dropdown.',
+    )
+
     class Meta:
         model = Semester
-        fields = ['department', 'programme_type', 'course', 'number', 'name']
+        fields = ['department', 'programme_type', 'course']
+
+    @staticmethod
+    def _max_sem_for_type(ptype):
+        if ptype == Course.PROGRAMME_TYPE_PG:
+            return 6
+        if ptype == Course.PROGRAMME_TYPE_UG:
+            return 8
+        if ptype == Course.PROGRAMME_TYPE_INTEGRATED:
+            return 10
+        return 8
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self._init_programme_hierarchy()
+
+        ptype = None
+        if self.data:
+            ptype = self.data.get('programme_type')
+            if not ptype and self.data.get('course'):
+                try:
+                    c = Course.objects.get(pk=int(self.data.get('course')))
+                    ptype = c.programme_type
+                except (Course.DoesNotExist, ValueError, TypeError):
+                    pass
+        elif self.instance.pk and getattr(self.instance, 'course_id', None):
+            ptype = self.instance.course.programme_type
+
+        max_sem = self._max_sem_for_type(ptype)
+        choices = [('', 'Select Semester')] + [(str(i), str(i)) for i in range(1, max_sem + 1)] + [
+            ('__OTHER__', 'Other (Add Custom)...')
+        ]
+        self.fields['number_choice'].choices = choices
+
+        if not self.data and self.instance.pk:
+            if 1 <= self.instance.number <= max_sem:
+                self.fields['number_choice'].initial = str(self.instance.number)
+            else:
+                self.fields['number_choice'].initial = '__OTHER__'
+                self.fields['custom_number'].initial = self.instance.number
+
+        # Reapply Bootstrap form-select / form-control classes on dynamically added fields
+        self.fields['number_choice'].widget.attrs['class'] = 'form-select'
+        self.fields['custom_number'].widget.attrs['class'] = 'form-control'
+
+    def clean(self):
+        cleaned = super().clean()
+        course = cleaned.get('course')
+        choice = cleaned.get('number_choice')
+        custom = cleaned.get('custom_number')
+
+        if choice == '__OTHER__':
+            if custom is None:
+                self.add_error('custom_number', 'Please enter a semester number.')
+                return cleaned
+            num = custom
+        elif choice:
+            try:
+                num = int(choice)
+            except (TypeError, ValueError):
+                self.add_error('number_choice', 'Please select a valid semester number.')
+                return cleaned
+        else:
+            self.add_error('number_choice', 'Please select a semester number.')
+            return cleaned
+
+        if num < 1:
+            self.add_error('custom_number', 'Semester number must be at least 1.')
+            return cleaned
+
+        if course and Semester.objects.filter(course=course, number=num).exclude(pk=self.instance.pk).exists():
+            self.add_error('number_choice', f'Semester {num} already exists for {course.name}.')
+
+        cleaned['resolved_number'] = num
+        return cleaned
+
+    def save(self, commit=True):
+        instance = super().save(commit=False)
+        num = self.cleaned_data['resolved_number']
+        instance.number = num
+        instance.name = f'Semester {num}'
+        if commit:
+            instance.save()
+        return instance
 
 
 class SubjectForm(_ProgrammeFilterMixin):
